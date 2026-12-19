@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f7fb">
+<title>RemoteScout AI</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6fb;--panel:#fff;--panel2:#f8faff;--text:#172033;--muted:#68748a;--line:#e4e9f2;--accent:#356df3;--accent2:#eaf0ff;--green:#15966a;--greenbg:#e7f7f0;--amber:#a66a0a;--amberbg:#fff4dc;--shadow:0 8px 28px rgba(28,45,80,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1422;--panel:#151f30;--panel2:#1b293d;--text:#edf3ff;--muted:#9aabc2;--line:#2a3a51;--accent:#80a5ff;--accent2:#20345b;--green:#53d6a4;--greenbg:#17392f;--amber:#f0c16d;--amberbg:#44351c;--shadow:0 8px 28px rgba(0,0,0,.18)}}
+html[data-theme="light"]{color-scheme:light;--bg:#f4f6fb;--panel:#fff;--panel2:#f8faff;--text:#172033;--muted:#68748a;--line:#e4e9f2;--accent:#356df3;--accent2:#eaf0ff;--green:#15966a;--greenbg:#e7f7f0;--amber:#a66a0a;--amberbg:#fff4dc;--shadow:0 8px 28px rgba(28,45,80,.06)}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0d1422;--panel:#151f30;--panel2:#1b293d;--text:#edf3ff;--muted:#9aabc2;--line:#2a3a51;--accent:#80a5ff;--accent2:#20345b;--green:#53d6a4;--greenbg:#17392f;--amber:#f0c16d;--amberbg:#44351c;--shadow:0 8px 28px rgba(0,0,0,.18)}
+html[data-theme="amoled"]{color-scheme:dark;--bg:#000;--panel:#050505;--panel2:#101010;--text:#f5f5f5;--muted:#a3a3a3;--line:#242424;--accent:#8aaaff;--accent2:#171f31;--green:#57d6a2;--greenbg:#10271f;--amber:#f0c16d;--amberbg:#302511;--shadow:none}
+.settings-group{padding:0;overflow:hidden}.settings-group+.settings-group{margin-top:12px}.settings-group summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px;cursor:pointer;font-weight:750}.settings-group summary::-webkit-details-marker{display:none}.settings-group summary:after{content:'＋';color:var(--muted);font-size:18px}.settings-group[open] summary:after{content:'−'}.settings-content{padding:0 17px 17px;border-top:1px solid var(--line)}.theme-options{display:flex;gap:8px;flex-wrap:wrap;padding-top:14px}.theme-choice{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:10px;font-weight:650}.theme-choice.active{border-color:var(--accent);background:var(--accent2);color:var(--accent)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;min-height:100vh}.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;letter-spacing:-.5px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#3978ff,#7b5cff);display:grid;place-items:center;color:white;font-weight:900}.brand span{color:var(--accent)}.top-actions{display:flex;align-items:center;gap:10px}.iconbtn,.avatar{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:9px 12px}.avatar{border-radius:50%;width:38px;height:38px;padding:0;font-weight:700}.layout{display:grid;grid-template-columns:220px 1fr;gap:22px;padding:22px}.sidebar{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;height:max-content;position:sticky;top:88px}.navlabel{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;padding:12px 10px 7px}.navbtn{width:100%;display:flex;gap:11px;align-items:center;text-align:left;padding:11px 12px;border:0;background:transparent;color:var(--muted);border-radius:11px;margin:2px 0}.navbtn.active{background:var(--accent2);color:var(--accent);font-weight:700}.navbtn .ico{width:20px;text-align:center}.content{min-width:0}.page{display:none}.page.active{display:block}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 20px}.heading h1{margin:0;font-size:26px;letter-spacing:-.7px}.sub{color:var(--muted);margin-top:4px}.btn{border:0;background:var(--accent);color:white;border-radius:11px;padding:10px 15px;font-weight:700}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.small{padding:7px 10px;font-size:13px}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow)}.statlabel{color:var(--muted);font-size:13px}.statnum{font-size:27px;font-weight:800;letter-spacing:-1px;margin:5px 0}.statfoot{font-size:12px;color:var(--muted)}.two{grid-template-columns:1.3fr 1fr}.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;font-weight:750}.job{padding:13px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.job:first-of-type{border-top:0}.jobtitle{font-weight:700}.jobmeta{color:var(--muted);font-size:13px;margin-top:3px}.pill{display:inline-flex;align-items:center;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:750;background:var(--greenbg);color:var(--green);white-space:nowrap}.pill.warn{background:var(--amberbg);color:var(--amber)}.muted{color:var(--muted)}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-weight:650;font-size:13px}.field input,.field select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}.toggleRow{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.toggleRow:last-child{border:0}.toggle{width:45px;height:26px;border-radius:20px;background:#9aa6b8;border:0;padding:3px}.toggle:after{content:"";display:block;width:20px;height:20px;border-radius:50%;background:white;transition:.18s}.toggle.on{background:var(--accent)}.toggle.on:after{transform:translateX(19px)}.notice{padding:12px 14px;border-radius:12px;background:var(--accent2);color:var(--text);font-size:13px;margin:12px 0}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select{padding:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px}.toolbar input{flex:1;min-width:160px}.mobile-nav{display:none}.footer{padding:20px;color:var(--muted);font-size:12px;text-align:center}.statusline{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}.dot{width:8px;height:8px;background:var(--green);border-radius:50%}
+@media(max-width:760px){.layout{display:block;padding:14px 14px 90px}.sidebar{display:none}.topbar{padding:13px 15px}.heading h1{font-size:23px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.mobile-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:10}.mobile-nav .navbtn{display:grid;justify-items:center;gap:2px;padding:6px 2px;margin:0;font-size:10px}.mobile-nav .ico{font-size:17px}.mobile-nav .navbtn span:last-child{white-space:nowrap}.top-actions .statusline{display:none}.card{padding:15px}.job{align-items:flex-start}.heading{margin-bottom:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="logo">R</div><div>RemoteScout<span> AI</span></div></div>
+  <div class="top-actions"><div class="statusline"><i class="dot"></i><span id="topStatus">Agent paused</span></div><button class="iconbtn" aria-label="Notifications" onclick="showPage('notifications')">♧</button><button class="avatar" onclick="showPage('settings')">U</button></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sideNav">
+  <div class="navlabel">WORKSPACE</div>
+  <button class="navbtn active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>Overview</button>
+  <button class="navbtn" data-page="jobs" onclick="showPage('jobs')"><span class="ico">⌕</span>Find jobs</button>
+  <button class="navbtn" data-page="agent" onclick="showPage('agent')"><span class="ico">✳</span>AI agent</button>
+  <button class="navbtn" data-page="applications" onclick="showPage('applications')"><span class="ico">▤</span>Applications</button>
+  <button class="navbtn" data-page="documents" onclick="showPage('documents')"><span class="ico">▧</span>Documents</button>
+  <button class="navbtn" data-page="analytics" onclick="showPage('analytics')"><span class="ico">▥</span>Analytics</button>
+  <div class="navlabel">PREFERENCES</div>
+  <button class="navbtn" data-page="settings" onclick="showPage('settings')"><span class="ico">⚙</span>Settings</button>
+</aside>
+<main class="content">
+<section class="page active" id="page-home">
+  <div class="heading"><div><h1>Good day 👋</h1><div class="sub">Your remote-work command centre.</div></div><button class="btn" onclick="showPage('jobs')">Explore jobs →</button></div>
+  <div class="grid stats">
+    <div class="card"><div class="statlabel">Jobs discovered</div><div class="statnum" id="statJobs">—</div><div class="statfoot">Waiting for first live search</div></div>
+    <div class="card"><div class="statlabel">Strong matches</div><div class="statnum">—</div><div class="statfoot">Based on your profile</div></div>
+    <div class="card"><div class="statlabel">Applications</div><div class="statnum" id="statApps">0</div><div class="statfoot">Tracked in this workspace</div></div>
+    <div class="card"><div class="statlabel">Interviews</div><div class="statnum">0</div><div class="statfoot">Add updates as they arrive</div></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><div class="cardhead">Recommended next steps <span class="pill warn">Setup</span></div>
+      <div class="job"><div><div class="jobtitle">Complete your candidate profile</div><div class="jobmeta">Add skills, education and experience for accurate matching.</div></div><button class="btn secondary small" onclick="showPage('settings')">Open</button></div>
+      <div class="job"><div><div class="jobtitle">Add your CV</div><div class="jobmeta">Keep your source CV and portfolio ready.</div></div><button class="btn secondary small" onclick="showPage('documents')">Open</button></div>
+      <div class="job"><div><div class="jobtitle">Configure search preferences</div><div class="jobmeta">Choose frequency and opportunity categories.</div></div><button class="btn secondary small" onclick="showPage('settings')">Configure</button></div>
+    </div>
+    <div class="card"><div class="cardhead">Agent status <span class="pill warn" id="agentBadge">Not configured</span></div>
+      <p class="muted" id="agentMessage">Complete setup before enabling automated discovery.</p>
+      <div class="toggleRow"><div><b>Job discovery</b><div class="muted" style="font-size:12px">Enable scheduled searches</div></div><button class="toggle" id="agentToggle" onclick="toggleAgent()" aria-label="Toggle job discovery"></button></div>
+      <div class="notice">Excellent matches are configured for immediate alerts. No live searches run in this prototype.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="cardhead">Recent opportunities <button class="btn secondary small" onclick="showPage('jobs')">Browse</button></div><div class="empty">No live opportunities yet. Connect job sources during the integration stage.</div></div>
+</section>
+<section class="page" id="page-jobs">
+  <div class="heading"><div><h1>Find jobs</h1><div class="sub">Search and organise remote opportunities.</div></div></div>
+  <div class="toolbar"><input id="jobSearch" placeholder="Search job title or skill" oninput="filterJobs()"><select id="jobCategory" onchange="filterJobs()"><option value="">All categories</option><option>AI & data tasks</option><option>Website development</option><option>Mobile app development</option><option>Bot creation</option><option>Engineering</option><option>Virtual assistance</option><option>Customer support</option><option>Writing & research</option><option>Data analysis</option><option>Software development</option><option>Freelance projects</option><option>Other remote jobs</option></select></div>
+  <div class="notice">Job search will become live after approved job-source integrations are connected. This page currently demonstrates the intended workflow.</div>
+  <div class="empty">No jobs loaded yet.<br><button class="btn" style="margin-top:12px" onclick="showPage('agent')">Configure AI agent</button></div>
+</section>
+<section class="page" id="page-agent">
+  <div class="heading"><div><h1>AI agent</h1><div class="sub">Control how RemoteScout discovers and evaluates opportunities.</div></div></div>
+  <div class="card">
+    <div class="cardhead">Automation mode <span class="pill">Hybrid</span></div>
+    <p class="muted">RemoteScout can prepare applications and, after you define strict rules, submit eligible applications through permitted workflows. It will ask before uncertain, sensitive or high-impact actions.</p>
+    <div class="notice">Approval is always required for contracts, payments, identity checks, sensitive personal data and any application containing claims that need your confirmation.</div>
+    <div class="toggleRow"><div><b>Scheduled job discovery</b><div class="muted" style="font-size:12px">Use the frequency selected in Settings</div></div><button class="toggle" id="agentToggle2" onclick="toggleAgent()"></button></div>
+    <div class="toggleRow"><div><b>Immediate excellent-match alerts</b><div class="muted" style="font-size:12px">Alert when a strong opportunity is found</div></div><span class="pill">On</span></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="cardhead">Decision rules</div>
+    <div class="job"><div><b>Excellent match</b><div class="jobmeta">Queue for permitted automatic workflow, subject to your rules.</div></div><span class="pill">Priority</span></div>
+    <div class="job"><div><b>Uncertain eligibility</b><div class="jobmeta">Ask you to review before applying.</div></div><span class="pill warn">Approval</span></div>
+    <div class="job"><div><b>Suspicious listing</b><div class="jobmeta">Do not apply; flag for review.</div></div><span class="pill warn">Block</span></div>
+  </div>
+</section>
+<section class="page" id="page-applications">
+  <div class="heading"><div><h1>Applications</h1><div class="sub">Keep every opportunity and follow-up organised.</div></div><button class="btn" onclick="addApplication()">＋ Add application</button></div>
+  <div class="toolbar"><input id="appSearch" placeholder="Search employer or role" oninput="renderApps()"><select id="appFilter" onchange="renderApps()"><option value="">All statuses</option><option>Preparing</option><option>Awaiting approval</option><option>Submitted</option><option>Interview</option><option>Rejected</option></select></div>
+  <div class="card" id="appList"><div class="empty">No applications tracked yet. Add an application when you apply for a role.</div></div>
+</section>
+<section class="page" id="page-documents">
+  <div class="heading"><div><h1>CV & documents</h1><div class="sub">Manage the documents used to prepare applications.</div></div></div>
+  <div class="card"><div class="cardhead">Candidate documents</div><div class="field"><label for="cvFile">Upload your main CV</label><input id="cvFile" type="file" accept=".pdf,.doc,.docx"></div><div class="notice">This prototype does not upload or store files remotely. Secure document storage will be added with the backend.</div><div class="field"><label for="portfolio">Portfolio or work-sample link</label><input id="portfolio" placeholder="https://..."></div><button class="btn" onclick="savePortfolio()">Save link on this device</button><p class="muted" id="portfolioStatus" style="font-size:12px"></p></div>
+</section>
+<section class="page" id="page-analytics">
+  <div class="heading"><div><h1>Performance</h1><div class="sub">Understand your job-search progress.</div></div></div>
+  <div class="grid stats"><div class="card"><div class="statlabel">Tracked applications</div><div class="statnum" id="analyticsApps">0</div></div><div class="card"><div class="statlabel">Interviews</div><div class="statnum">0</div></div><div class="card"><div class="statlabel">Offers</div><div class="statnum">0</div></div><div class="card"><div class="statlabel">Response rate</div><div class="statnum">—</div></div></div>
+  <div class="card"><div class="cardhead">Activity insights</div><div class="empty">Analytics will appear as real opportunities and application outcomes are recorded.</div></div>
+</section>
+<section class="page" id="page-settings">
+  <div class="heading"><div><h1>Settings</h1><div class="sub">Choose a section to manage your preferences.</div></div></div>
+  <details class="card settings-group">
+    <summary>Job discovery schedule</summary>
+    <div class="settings-content">
+      <div class="field"><label for="frequency">Search frequency</label><select id="frequency" onchange="saveSettings()"><option value="1">Once daily</option><option value="3" selected>Three times daily</option><option value="6">Every four hours</option><option value="12">Every two hours</option><option value="continuous">Continuous monitoring (where supported)</option><option value="manual">Manual search only</option></select></div>
+      <div class="field"><label for="timezone">Time zone</label><select id="timezone" onchange="saveSettings()"><option value="Africa/Lagos">Africa/Lagos (WAT)</option><option value="UTC">UTC</option><option value="Europe/London">Europe/London</option><option value="America/New_York">America/New_York</option></select></div>
+      <div class="notice" id="scheduleStatus">Your schedule preference is saved on this device in this prototype. Actual scheduling requires the cloud backend.</div>
+    </div>
+  </details>
+  <details class="card settings-group">
+    <summary>Notifications</summary>
+    <div class="settings-content">
+      <div class="toggleRow"><div><b>Excellent opportunity alerts</b><div class="muted" style="font-size:12px">Immediate alerts for high-quality matches</div></div><button class="toggle on" id="excellentToggle" onclick="flip(this)" aria-label="Toggle excellent opportunity alerts"></button></div>
+      <div class="toggleRow"><div><b>Application status updates</b><div class="muted" style="font-size:12px">Submission confirmations and employer replies</div></div><button class="toggle on" onclick="flip(this)" aria-label="Toggle application updates"></button></div>
+      <div class="toggleRow"><div><b>Interview and deadline reminders</b><div class="muted" style="font-size:12px">Important dates and follow-ups</div></div><button class="toggle on" onclick="flip(this)" aria-label="Toggle reminders"></button></div>
+      <div class="toggleRow"><div><b>Daily summary</b><div class="muted" style="font-size:12px">A daily digest of agent activity</div></div><button class="toggle" onclick="flip(this)" aria-label="Toggle daily summary"></button></div>
+    </div>
+  </details>
+  <details class="card settings-group">
+    <summary>Candidate profile</summary>
+    <div class="settings-content">
+      <div class="field"><label for="name">Preferred name</label><input id="name" placeholder="Your name"></div>
+      <div class="field"><label for="country">Country of residence</label><input id="country" value="Nigeria"></div>
+      <div class="field"><label for="education">Education / qualification</label><input id="education" placeholder="Add your qualification"></div>
+      <div class="field"><label for="skills">Skills (comma separated)</label><input id="skills" placeholder="e.g. HTML, Excel, customer support"></div>
+      <button class="btn" onclick="saveProfile()">Save profile on this device</button><span class="muted" id="profileStatus" style="font-size:12px;margin-left:10px"></span>
+    </div>
+  </details>
+  <details class="card settings-group">
+    <summary>Appearance</summary>
+    <div class="settings-content">
+      <p class="muted" style="margin:14px 0 0">Choose how RemoteScout looks. Your choice is saved on this device.</p>
+      <div class="theme-options" role="group" aria-label="Choose appearance">
+        <button type="button" class="theme-choice" data-theme-choice="system" onclick="setTheme('system')">System</button>
+        <button type="button" class="theme-choice" data-theme-choice="light" onclick="setTheme('light')">Light</button>
+        <button type="button" class="theme-choice" data-theme-choice="dark" onclick="setTheme('dark')">Dark</button>
+        <button type="button" class="theme-choice" data-theme-choice="amoled" onclick="setTheme('amoled')">AMOLED</button>
+      </div>
+    </div>
+  </details>
+</section>
+<section class="page" id="page-notifications"><div class="heading"><div><h1>Notifications</h1><div class="sub">Important updates from your agent.</div></div></div><div class="empty">No notifications yet. Excellent-match alerts will appear here after live integrations are enabled.</div></section>
+</main>
+</div>
+<nav class="mobile-nav">
+  <button class="navbtn active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span><span>Home</span></button>
+  <button class="navbtn" data-page="jobs" onclick="showPage('jobs')"><span class="ico">⌕</span><span>Jobs</span></button>
+  <button class="navbtn" data-page="agent" onclick="showPage('agent')"><span class="ico">✳</span><span>Agent</span></button>
+  <button class="navbtn" data-page="applications" onclick="showPage('applications')"><span class="ico">▤</span><span>Applied</span></button>
+  <button class="navbtn" data-page="settings" onclick="showPage('settings')"><span class="ico">⚙</span><span>Settings</span></button>
+</nav>
+<div class="footer">RemoteScout AI · Dashboard prototype · No live job searches or applications are performed by this version.</div>
+</div>
+<script>
+const pages=['home','jobs','agent','applications','documents','analytics','settings','notifications'];
+function applyTheme(theme){if(theme==='system'){document.documentElement.removeAttribute('data-theme')}else{document.documentElement.setAttribute('data-theme',theme)}document.querySelectorAll('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===theme;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='amoled'?'#000000':theme==='dark'?'#0d1422':theme==='light'?'#f4f6fb':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'#0d1422':'#f4f6fb')}
+function setTheme(theme){if(!['system','light','dark','amoled'].includes(theme))return;localStorage.setItem('rs_theme',theme);applyTheme(theme)}
+function showPage(p){pages.forEach(x=>{const el=document.getElementById('page-'+x);if(el)el.classList.toggle('active',x===p)});document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===p));window.scrollTo({top:0,behavior:'smooth'})}
+function flip(b){b.classList.toggle('on')}
+let agentOn=false;
+function toggleAgent(){agentOn=!agentOn;['agentToggle','agentToggle2'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('on',agentOn)});document.getElementById('topStatus').textContent=agentOn?'Enabled (demo)':'Agent paused';document.getElementById('agentBadge').textContent=agentOn?'Enabled (demo)':'Not configured';document.getElementById('agentMessage').textContent=agentOn?'The interface is enabled, but live searches need backend connections.':'Complete setup before enabling automated discovery.'}
+function saveSettings(){const f=document.getElementById('frequency').value;const z=document.getElementById('timezone').value;localStorage.setItem('rs_frequency',f);localStorage.setItem('rs_timezone',z);document.getElementById('scheduleStatus').textContent='Saved: '+({1:'Once daily',3:'Three times daily',6:'Every four hours',12:'Every two hours',continuous:'Continuous monitoring (where supported)',manual:'Manual search only'}[f])+' · '+z+'. Cloud scheduling is not connected yet.'}
+function saveProfile(){const p={name:document.getElementById('name').value,country:document.getElementById('country').value,education:document.getElementById('education').value,skills:document.getElementById('skills').value};localStorage.setItem('rs_profile',JSON.stringify(p));document.getElementById('profileStatus').textContent='Saved locally.'}
+function savePortfolio(){localStorage.setItem('rs_portfolio',document.getElementById('portfolio').value);document.getElementById('portfolioStatus').textContent='Link saved locally.'}
+let apps=[];
+function addApplication(){const role=prompt('Job title or role:');if(!role)return;const company=prompt('Employer or company:')||'Not specified';apps.push({role,company,status:'Preparing'});localStorage.setItem('rs_apps',JSON.stringify(apps));renderApps()}
+function renderApps(){const q=(document.getElementById('appSearch')?.value||'').toLowerCase(),f=document.getElementById('appFilter')?.value||'';const list=apps.filter(a=>(a.role+' '+a.company).toLowerCase().includes(q)&&(!f||a.status===f));const el=document.getElementById('appList');if(!list.length){el.innerHTML='<div class="empty">No matching applications. Add an application to start tracking.</div>';return}el.innerHTML=list.map((a,i)=>`<div class="job"><div><div class="jobtitle">${escapeHtml(a.role)}</div><div class="jobmeta">${escapeHtml(a.company)} · ${a.status}</div></div><button class="btn secondary small" onclick="changeStatus(${i})">Update</button></div>`).join('');document.getElementById('statApps').textContent=apps.length;document.getElementById('analyticsApps').textContent=apps.length}
+function changeStatus(i){const opts=['Preparing','Awaiting approval','Submitted','Interview','Rejected'];const next=prompt('Enter status: '+opts.join(', '),apps[i].status);if(opts.includes(next)){apps[i].status=next;localStorage.setItem('rs_apps',JSON.stringify(apps));renderApps()}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function filterJobs(){/* Live job-source integration is part of the backend stage. */}
+applyTheme(localStorage.getItem('rs_theme')||'system');
+try{apps=JSON.parse(localStorage.getItem('rs_apps')||'[]')}catch(e){apps=[]}
+const savedF=localStorage.getItem('rs_frequency');if(savedF)document.getElementById('frequency').value=savedF;
+const savedZ=localStorage.getItem('rs_timezone');if(savedZ)document.getElementById('timezone').value=savedZ;
+try{const p=JSON.parse(localStorage.getItem('rs_profile')||'{}');['name','country','education','skills'].forEach(k=>{if(p[k])document.getElementById(k).value=p[k]})}catch(e){}
+document.getElementById('portfolio').value=localStorage.getItem('rs_portfolio')||'';renderApps();
+if(window.matchMedia){window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if((localStorage.getItem('rs_theme')||'system')==='system')applyTheme('system')})}
+</script>
+</body>
+</html>
