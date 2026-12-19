@@ -243,41 +243,112 @@ function renderApps(){const q=(document.getElementById('appSearch')?.value||'').
 function changeStatus(i){const opts=['Preparing','Awaiting approval','Submitted','Interview','Rejected'];const next=prompt('Enter status: '+opts.join(', '),apps[i].status);if(opts.includes(next)){apps[i].status=next;localStorage.setItem('rs_apps',JSON.stringify(apps));renderApps()}}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function analyseJob(){
- const p=(()=>{try{return JSON.parse(localStorage.getItem('rs_profile')||'{}')}catch(e){return {}}})();
- const title=document.getElementById('matchTitle').value.trim(),company=document.getElementById('matchCompany').value.trim(),desc=document.getElementById('matchDescription').value.trim();
- const region=document.getElementById('matchCountry').value,level=document.getElementById('matchLevel').value,work=document.getElementById('matchType').value,pay=document.getElementById('matchPay').value.trim();
- const out=document.getElementById('matchResult');
- if(!title||!desc){out.innerHTML='<div class="notice">Please enter the job title and paste its description before analysing.</div>';return}
- const norm=x=>String(x||'').toLowerCase();
- const words=x=>norm(x).split(/[,;\n|]+/).map(v=>v.trim()).filter(v=>v.length>1);
- const profileSkills=[...words(p.skills),...words(p.tools)];
- const text=norm(title+' '+desc);
- const matched=[...new Set(profileSkills.filter(k=>text.includes(norm(k))))];
- const missing=[...new Set(profileSkills.filter(k=>!text.includes(norm(k))))].slice(0,12);
- const categories=words(p.jobCategories);
- const roleMatch=categories.some(k=>norm(title+' '+desc).includes(norm(k))||norm(k).includes(norm(title)));
- const eduText=norm((p.education||'')+' '+(p.fieldStudy||''));
- const eduTerms=eduText.split(/[^a-z0-9+#.]+/).filter(w=>w.length>3);
- const eduMatch=eduTerms.some(w=>text.includes(w));
- const expText=norm(p.experience+' '+p.projects+' '+p.certifications);
- const expTerms=words(p.experience+' '+p.projects+' '+p.certifications);
- const expMatch=expTerms.some(w=>w.length>3&&text.includes(w));
- let score=0; const factors=[];
- const skillScore=profileSkills.length?Math.round(matched.length/profileSkills.length*35):0;score+=skillScore;factors.push(['Skills',skillScore,35,profileSkills.length?matched.length+' of '+profileSkills.length+' listed skills/tools found':'Add skills and tools to your profile']);
- const roleScore=categories.length?(roleMatch?20:5):0;score+=roleScore;factors.push(['Job-area preference',roleScore,20,categories.length?(roleMatch?'Related to a preferred job area':'No clear preferred-area match'):'No preferred job areas saved']);
- const eduScore=eduText?(eduMatch?15:7):0;score+=eduScore;factors.push(['Education',eduScore,15,eduText?(eduMatch?'Some education terms appear in the listing':'No clear education match detected'):'Education not provided']);
- const expScore=expText?(expMatch?15:8):(!p.experienceLevel?0:((p.experienceLevel==='Entry level'||p.experienceLevel==='Internship')&&level==='entry'?15:level==='unknown'?8:5));score+=expScore;factors.push(['Experience / projects',expScore,15,expText?(expMatch?'Related terms found in your experience/projects':'Limited overlap detected'):'Based on your stated experience level only']);
- let locationScore=region==='nigeria'?15:region==='global'?14:region==='restricted'?0:7;score+=locationScore;factors.push(['Location eligibility',locationScore,15,region==='nigeria'?'Nigeria explicitly accepted':region==='global'?'Worldwide applicants accepted':region==='restricted'?'Listing excludes Nigeria':'Eligibility is unclear; verify before applying']);
- if(work==='onsite'&&norm(p.country)!=='')score=Math.max(0,score-10);
- if(work==='hybrid')score=Math.max(0,score-4);
- score=Math.min(100,Math.max(0,score));
- const blocked=region==='restricted'||work==='onsite';
- const label=blocked?'Eligibility / location conflict':score>=85?'Excellent match':score>=70?'Good match':score>=50?'Possible match':'Low match';
- const warnings=[];if(region==='unknown')warnings.push('The listing does not clearly confirm whether applicants in your country are accepted.');if(region==='restricted')warnings.push('The listing says applicants from Nigeria are excluded or requires another location.');if(work==='onsite')warnings.push('The role is on-site, so it may not fit a remote-work preference.');if(!pay)warnings.push('Pay was not provided in the analysis form; verify compensation before proceeding.');if(/fee|pay to apply|training fee|deposit required|buy equipment/i.test(desc))warnings.push('Potential application-fee or payment language detected. Verify carefully and never pay to apply.');
- const factorHtml=factors.map(f=>'<div class="match-item"><b>'+escapeHtml(f[0])+'</b> · '+f[1]+'/'+f[2]+'<div class="muted">'+escapeHtml(f[3])+'</div></div>').join('');
- const warningHtml=warnings.length?'<div class="notice">'+warnings.map(escapeHtml).join('<br>')+'</div>':'';
- out.innerHTML='<div class="card" style="padding:14px"><div class="muted">Preliminary rule-based result · '+escapeHtml(company||'Employer not specified')+'</div><div class="match-score">'+score+'/100</div><b>'+label+'</b><div class="match-meter"><div style="width:'+score+'%"></div></div><p class="muted" style="font-size:12px">This is a keyword-based screening aid, not an AI judgement or confirmation of eligibility. Review the full listing and employer requirements.</p><b>Score breakdown</b><div class="match-list">'+factorHtml+'</div><b>Skills found in listing</b><div class="match-item good">'+(matched.length?matched.map(escapeHtml).join(', '):'No listed skills/tools detected in the description')+'</div><b>Profile skills not detected</b><div class="match-item">'+(missing.length?missing.map(escapeHtml).join(', '):'None, or no skills saved')+'</div>'+warningHtml+'<button class="btn secondary small" onclick="saveAnalysedJob()">Save to analysed jobs</button></div>';
- window.lastMatch={title,company,score,label,region,work,pay,matched,missing,analysedAt:new Date().toISOString()};
+  const p=(()=>{try{return JSON.parse(localStorage.getItem('rs_profile')||'{}')}catch(e){return {}}})();
+  const title=document.getElementById('matchTitle').value.trim(),company=document.getElementById('matchCompany').value.trim(),desc=document.getElementById('matchDescription').value.trim();
+  const region=document.getElementById('matchCountry').value,level=document.getElementById('matchLevel').value,work=document.getElementById('matchType').value,pay=document.getElementById('matchPay').value.trim();
+  const out=document.getElementById('matchResult');
+  if(!title||!desc){out.innerHTML='<div class="notice">Please enter the job title and paste its description before analysing.</div>';return}
+  const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9+#.]+/g,' ').trim();
+  const words=x=>String(x||'').split(/[,;\n|]+/).map(v=>v.trim()).filter(v=>v.length>1);
+  const profileSkills=[...new Set([...words(p.skills),...words(p.tools)].map(norm).filter(Boolean))];
+  const text=norm(title+' '+desc);
+  const has=(terms,source=text)=>terms.some(t=>source.includes(norm(t)));
+  const profileText=norm(profileSkills.join(' ')+' '+p.experience+' '+p.projects+' '+p.certifications);
+
+  // Score the skills employers actually request, rather than penalising candidates
+  // for having additional skills that the listing never asked for.
+  const skillRules=[
+    {name:'Communication',terms:['communication','written communication','verbal communication','interpersonal skills','customer interaction'],direct:['communication','written communication','verbal communication','interpersonal skills'],related:['customer service','virtual assistance']},
+    {name:'Problem-solving',terms:['problem solving','problem-solving','analytical skills','critical thinking'],direct:['problem solving','problem-solving','analytical skills','critical thinking'],related:['python','website creation','web development','ai tools creation','troubleshooting','technical support']},
+    {name:'Basic computer skills',terms:['basic computer skills','computer skills','computer literacy','digital literacy'],direct:['basic computer skills','computer skills','computer literacy','digital literacy'],related:['google workspace','github','python','html','web development']},
+    {name:'Microsoft Excel / spreadsheets',terms:['microsoft excel','ms excel','excel','spreadsheets','spreadsheet skills'],direct:['microsoft excel','ms excel','excel','spreadsheets','spreadsheet skills'],related:['google workspace','google sheets']},
+    {name:'Customer support',terms:['customer support','customer service','respond to customer','customer questions','customer enquiries','customer inquiries'],direct:['customer support','customer service'],related:['virtual assistance','communication']},
+    {name:'Technical troubleshooting',terms:['troubleshoot','troubleshooting','technical support','technical issues','technical problems','it support'],direct:['troubleshooting','technical support','it support'],related:['python','html','github','web development','website creation','ai tools creation']}
+  ];
+  const requirements=skillRules.filter(r=>has(r.terms));
+  let skillScore=0,skillDetails=[];
+  if(requirements.length){
+    let total=0;
+    requirements.forEach(r=>{
+      let credit=0,matchedBy='';
+      if(has(r.direct,profileText)){credit=1;matchedBy='Direct profile match'}
+      else if(has(r.related,profileText)){credit=.5;matchedBy='Related transferable skill'}
+      total+=credit;
+      skillDetails.push({name:r.name,credit,matchedBy});
+    });
+    skillScore=Math.round(total/requirements.length*35);
+  }else{
+    const matchedProfile=profileSkills.filter(k=>text.includes(k));
+    skillScore=profileSkills.length?Math.round(Math.min(1,matchedProfile.length/Math.max(1,Math.min(profileSkills.length,3)))*21):0;
+    skillDetails=matchedProfile.map(k=>({name:k,credit:1,matchedBy:'Mentioned in listing'}));
+  }
+
+  // Job-area matching allows sensible adjacent categories without requiring exact wording.
+  const categories=words(p.jobCategories).map(norm).filter(Boolean);
+  const roleText=norm(title+' '+desc);
+  const exactRole=categories.some(k=>roleText.includes(k)||k.includes(norm(title)));
+  const adjacentGroups=[
+    ['customer support','customer service','technical support','help desk','it support','virtual assistance','administrative support'],
+    ['website development','web development','html','frontend development','software development','programming'],
+    ['ai & data tasks','ai evaluation','ai tools','data annotation','data analysis','python'],
+    ['engineering','technical support','mechanical engineering','maintenance','technical roles'],
+    ['writing & research','content creation','research','documentation']
+  ];
+  const adjacentRole=categories.some(c=>adjacentGroups.some(g=>g.includes(c)&&g.some(t=>roleText.includes(norm(t)))));
+  const roleScore=categories.length?(exactRole?20:adjacentRole?12:5):10;
+
+  // A broad bachelor's-degree requirement is satisfied by a saved bachelor's qualification;
+  // field matching is only required when the employer explicitly specifies a discipline.
+  const eduText=norm((p.education||'')+' '+(p.fieldStudy||''));
+  const bachelorRequired=has(['bachelor','bachelors','bsc','b a','b eng','degree or equivalent','undergraduate degree']);
+  const specificFieldRequired=has(['mechanical engineering','computer science','computer engineering','electrical engineering','accounting','finance','mathematics','statistics']);
+  const hasBachelor=has(['bsc','bachelor','bachelors','b eng','ba','b a','btech','b.tech','degree'],eduText);
+  let eduScore=0,eduNote='';
+  if(bachelorRequired){
+    if(hasBachelor){
+      const fieldTerms=['mechanical engineering','computer science','computer engineering','electrical engineering','accounting','finance','mathematics','statistics'];
+      const requiredField=fieldTerms.find(t=>text.includes(norm(t)));
+      eduScore=requiredField?(eduText.includes(norm(requiredField))?15:8):15;
+      eduNote=requiredField?(eduScore===15?'Degree and specified field match':'Degree level matches; specified field differs'):'Bachelor\'s degree requirement appears satisfied';
+    }else{eduScore=eduText?7:0;eduNote=eduText?'Saved qualification does not clearly confirm a bachelor\'s degree':'Education not provided'}
+  }else if(eduText){eduScore=specificFieldRequired?(has(['mechanical engineering','computer science','computer engineering','electrical engineering','accounting','finance','mathematics','statistics'],eduText)?15:8):12;eduNote='Qualification recorded; listing has no clear degree-class requirement'}
+  else{eduScore=0;eduNote='Education not provided'}
+
+  // Entry-level roles should not penalise candidates for lacking prior remote experience.
+  const expLevel=norm(p.experienceLevel),years=norm(p.yearsExperience),expText=norm((p.experience||'')+' '+(p.projects||'')+' '+(p.certifications||''));
+  let expScore=0,expNote='';
+  if(level==='entry'){
+    expScore=15;expNote='Entry-level role; previous remote experience is not required';
+  }else if(level==='unknown'){
+    expScore=(expLevel||expText)?11:7;expNote='Experience requirement is unclear; profile information considered cautiously';
+  }else if(level==='junior'){
+    expScore=(years.includes('1')||years.includes('2')||expText)?13:8;expNote=expScore>=13?'Some relevant experience or practical background recorded':'Junior experience requirement needs confirmation';
+  }else if(level==='mid'){
+    expScore=(years.includes('3')||years.includes('5')||expText)?10:5;expNote='Mid-level experience should be verified';
+  }else{
+    expScore=(years.includes('6')||years.includes('10')||years.includes('more than'))?12:3;expNote='Senior experience requirement should be verified';
+  }
+
+  let locationScore=region==='nigeria'?15:region==='global'?14:region==='restricted'?0:7;
+  let score=skillScore+roleScore+eduScore+expScore+locationScore;
+  if(work==='onsite'&&norm(p.country)!=='')score=Math.max(0,score-10);
+  if(work==='hybrid')score=Math.max(0,score-4);
+  score=Math.min(100,Math.max(0,score));
+  const label=region==='restricted'||work==='onsite'?'Eligibility / location conflict':score>=85?'Excellent match':score>=70?'Good match':score>=50?'Possible match':'Low match';
+  const factors=[
+    ['Skills',skillScore,35,requirements.length?requirements.length+' job skill requirements assessed':'No standard skill requirements clearly detected'],
+    ['Job-area preference',roleScore,20,categories.length?(exactRole?'Direct match with a preferred job area':adjacentRole?'Related to a preferred job area':'No clear preferred-area match'):'No preferred job areas saved; neutral score'],
+    ['Education',eduScore,15,eduNote],
+    ['Experience / projects',expScore,15,expNote],
+    ['Location eligibility',locationScore,15,region==='nigeria'?'Nigeria explicitly accepted':region==='global'?'Worldwide applicants accepted':region==='restricted'?'Listing excludes Nigeria':'Eligibility is unclear; verify before applying']
+  ];
+  const factorHtml=factors.map(f=>'<div class="match-item"><b>'+escapeHtml(f[0])+'</b> · '+f[1]+'/'+f[2]+'<div class="muted">'+escapeHtml(f[3])+'</div></div>').join('');
+  const matchedNames=skillDetails.filter(x=>x.credit>0).map(x=>x.name+(x.credit<1?' (transferable)':''));
+  const unconfirmedNames=skillDetails.filter(x=>x.credit===0).map(x=>x.name);
+  const warnings=[];if(region==='unknown')warnings.push('The listing does not clearly confirm whether applicants in your country are accepted.');if(region==='restricted')warnings.push('The listing says applicants from Nigeria are excluded or requires another location.');if(work==='onsite')warnings.push('The role is on-site, so it may not fit a remote-work preference.');if(!pay)warnings.push('Pay was not provided in the analysis form; verify compensation before proceeding.');if(/fee|pay to apply|training fee|deposit required|buy equipment/i.test(desc))warnings.push('Potential application-fee or payment language detected. Verify carefully and never pay to apply.');
+  const warningHtml=warnings.length?'<div class="notice">'+warnings.map(escapeHtml).join('<br>')+'</div>':'';
+  out.innerHTML='<div class="card" style="padding:14px"><div class="muted">Preliminary rule-based result · '+escapeHtml(company||'Employer not specified')+'</div><div class="match-score">'+score+'/100</div><b>'+label+'</b><div class="match-meter"><div style="width:'+score+'%"></div></div><p class="muted" style="font-size:12px">This is a rule-based screening aid, not an AI judgement or confirmation of eligibility. Related skills receive partial credit; unrelated profile skills are not penalised. Review the full listing and employer requirements.</p><b>Score breakdown</b><div class="match-list">'+factorHtml+'</div><b>Job requirements matched</b><div class="match-item good">'+(matchedNames.length?matchedNames.map(escapeHtml).join(', '):'No direct or transferable matches detected')+'</div><b>Job requirements not yet confirmed</b><div class="match-item warn">'+(unconfirmedNames.length?unconfirmedNames.map(escapeHtml).join(', '):'None detected, or no standard skills listed')+'</div><p class="muted" style="font-size:12px">Your other skills remain valuable; they simply are not required by every job listing.</p>'+warningHtml+'<button class="btn secondary small" onclick="saveAnalysedJob()">Save to analysed jobs</button></div>';
+  window.lastMatch={title,company,score,label,region,work,pay,matched:matchedNames,missing:unconfirmedNames,analysedAt:new Date().toISOString()};
 }
 function saveAnalysedJob(){if(!window.lastMatch)return;let list=[];try{list=JSON.parse(localStorage.getItem('rs_analysed_jobs')||'[]')}catch(e){}list.unshift(window.lastMatch);localStorage.setItem('rs_analysed_jobs',JSON.stringify(list.slice(0,50)));const b=document.querySelector('#matchResult button');if(b)b.textContent='Saved on this device';}
 function filterJobs(){/* Live job-source integration is part of the backend stage. */}
