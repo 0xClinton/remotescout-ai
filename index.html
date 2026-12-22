@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f7fb">
+<title>RemoteScout AI</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6fb;--panel:#fff;--panel2:#f8faff;--text:#172033;--muted:#68748a;--line:#e4e9f2;--accent:#356df3;--accent2:#eaf0ff;--green:#15966a;--greenbg:#e7f7f0;--amber:#a66a0a;--amberbg:#fff4dc;--shadow:0 8px 28px rgba(28,45,80,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1422;--panel:#151f30;--panel2:#1b293d;--text:#edf3ff;--muted:#9aabc2;--line:#2a3a51;--accent:#80a5ff;--accent2:#20345b;--green:#53d6a4;--greenbg:#17392f;--amber:#f0c16d;--amberbg:#44351c;--shadow:0 8px 28px rgba(0,0,0,.18)}}
+html[data-theme="light"]{color-scheme:light;--bg:#f4f6fb;--panel:#fff;--panel2:#f8faff;--text:#172033;--muted:#68748a;--line:#e4e9f2;--accent:#356df3;--accent2:#eaf0ff;--green:#15966a;--greenbg:#e7f7f0;--amber:#a66a0a;--amberbg:#fff4dc;--shadow:0 8px 28px rgba(28,45,80,.06)}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0d1422;--panel:#151f30;--panel2:#1b293d;--text:#edf3ff;--muted:#9aabc2;--line:#2a3a51;--accent:#80a5ff;--accent2:#20345b;--green:#53d6a4;--greenbg:#17392f;--amber:#f0c16d;--amberbg:#44351c;--shadow:0 8px 28px rgba(0,0,0,.18)}
+html[data-theme="amoled"]{color-scheme:dark;--bg:#000;--panel:#050505;--panel2:#101010;--text:#f5f5f5;--muted:#a3a3a3;--line:#242424;--accent:#8aaaff;--accent2:#171f31;--green:#57d6a2;--greenbg:#10271f;--amber:#f0c16d;--amberbg:#302511;--shadow:none}
+.settings-menu{display:grid;gap:10px}.settings-link{min-height:68px;padding:14px 16px;gap:12px}.settings-left{display:flex;align-items:center;gap:13px;min-width:0}.settings-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:11px;background:var(--accent2);color:var(--accent);font-size:17px;font-weight:700}.settings-copy{display:grid;gap:3px}.settings-copy b{font-size:14px}.settings-copy small{font-size:12px;color:var(--muted)}.settings-arrow{font-size:22px;line-height:1}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.field.full{grid-column:1/-1}.field textarea{width:100%;min-height:86px;resize:vertical;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit}.profile-section-title{font-size:13px;font-weight:750;margin:18px 0 4px;padding-top:12px;border-top:1px solid var(--line)}.profile-note{font-size:12px;color:var(--muted);margin:4px 0 12px}.profile-progress{margin:18px 0 12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}.profile-progress-top{display:flex;justify-content:space-between;gap:10px;font-size:13px}.profile-progress-top span{color:var(--muted);text-align:right}.profile-progress-track{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:9px}.profile-progress-track div{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s}@media(max-width:520px){.profile-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}.settings-link{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;color:var(--text);cursor:pointer;transition:border-color .15s,transform .15s}.settings-link:active{transform:scale(.99)}.settings-link span:first-child{display:grid;gap:4px}.settings-link small{font-size:12px;color:var(--muted)}.settings-arrow{font-size:26px;color:var(--muted)}.theme-options{display:flex;gap:8px;flex-wrap:wrap;padding-top:14px}.theme-choice{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:10px;font-weight:650}.theme-choice.active{border-color:var(--accent);background:var(--accent2);color:var(--accent)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;min-height:100vh}.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;letter-spacing:-.5px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#3978ff,#7b5cff);display:grid;place-items:center;color:white;font-weight:900}.brand span{color:var(--accent)}.top-actions{display:flex;align-items:center;gap:10px}.iconbtn,.avatar{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:9px 12px}.avatar{border-radius:50%;width:38px;height:38px;padding:0;font-weight:700}.layout{display:grid;grid-template-columns:220px 1fr;gap:22px;padding:22px}.sidebar{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;height:max-content;position:sticky;top:88px}.navlabel{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;padding:12px 10px 7px}.navbtn{width:100%;display:flex;gap:11px;align-items:center;text-align:left;padding:11px 12px;border:0;background:transparent;color:var(--muted);border-radius:11px;margin:2px 0}.navbtn.active{background:var(--accent2);color:var(--accent);font-weight:700}.navbtn .ico{width:20px;text-align:center}.content{min-width:0}.page{display:none}.page.active{display:block}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 20px}.heading h1{margin:0;font-size:26px;letter-spacing:-.7px}.sub{color:var(--muted);margin-top:4px}.btn{border:0;background:var(--accent);color:white;border-radius:11px;padding:10px 15px;font-weight:700}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.small{padding:7px 10px;font-size:13px}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow)}.statlabel{color:var(--muted);font-size:13px}.statnum{font-size:27px;font-weight:800;letter-spacing:-1px;margin:5px 0}.statfoot{font-size:12px;color:var(--muted)}.two{grid-template-columns:1.3fr 1fr}.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;font-weight:750}.job{padding:13px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.job:first-of-type{border-top:0}.jobtitle{font-weight:700}.jobmeta{color:var(--muted);font-size:13px;margin-top:3px}.pill{display:inline-flex;align-items:center;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:750;background:var(--greenbg);color:var(--green);white-space:nowrap}.pill.warn{background:var(--amberbg);color:var(--amber)}.muted{color:var(--muted)}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-weight:650;font-size:13px}.field input,.field select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}.toggleRow{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.toggleRow:last-child{border:0}.toggle{width:45px;height:26px;border-radius:20px;background:#9aa6b8;border:0;padding:3px}.toggle:after{content:"";display:block;width:20px;height:20px;border-radius:50%;background:white;transition:.18s}.toggle.on{background:var(--accent)}.toggle.on:after{transform:translateX(19px)}.notice{padding:12px 14px;border-radius:12px;background:var(--accent2);color:var(--text);font-size:13px;margin:12px 0}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select{padding:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px}.toolbar input{flex:1;min-width:160px}.mobile-nav{display:none}.footer{padding:20px;color:var(--muted);font-size:12px;text-align:center}.statusline{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}.dot{width:8px;height:8px;background:var(--green);border-radius:50%}
+.match-score{font-size:34px;font-weight:850;letter-spacing:-1px}.match-meter{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 13px}.match-meter div{height:100%;background:var(--accent);width:0}.match-list{display:grid;gap:7px;margin:10px 0}.match-item{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:13px}.match-item.good{border-color:var(--green);}.match-item.warn{border-color:var(--amber)}
+@media(max-width:760px){.layout{display:block;padding:14px 14px 90px}.sidebar{display:none}.topbar{padding:13px 15px}.heading h1{font-size:23px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.mobile-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:10}.mobile-nav .navbtn{display:grid;justify-items:center;gap:2px;padding:6px 2px;margin:0;font-size:10px}.mobile-nav .ico{font-size:17px}.mobile-nav .navbtn span:last-child{white-space:nowrap}.top-actions .statusline{display:none}.card{padding:15px}.job{align-items:flex-start}.heading{margin-bottom:16px}}
+
+/* Compact, aligned Settings rows */
+.settings-menu{gap:7px}
+.settings-link{min-height:58px;padding:9px 12px;gap:10px;border-radius:13px}
+.settings-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.settings-icon{width:32px;height:32px;flex:0 0 32px;border-radius:9px;font-size:0}
+.settings-icon svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.settings-copy{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+.settings-copy b{font-size:14px;line-height:1.25}
+.settings-copy small{font-size:11px;line-height:1.3}
+.settings-arrow{font-size:22px;line-height:1;flex:0 0 auto}
+@media(max-width:520px){.settings-menu{gap:6px}.settings-link{min-height:55px;padding:8px 11px}.settings-icon{width:30px;height:30px;flex-basis:30px}.settings-icon svg{width:17px;height:17px}}
+
+/* Final Settings alignment fix: keep icon and label on one horizontal row. */
+.settings-link > .settings-left{display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:10px !important;width:auto !important}
+.settings-link > .settings-left > .settings-icon{display:grid !important;place-items:center !important;flex:0 0 32px !important}
+.settings-link > .settings-left > .settings-copy{display:flex !important;flex-direction:column !important;align-items:flex-start !important;justify-content:center !important;gap:1px !important}
+.settings-link > .settings-left > .settings-copy b{display:block !important}
+@media(max-width:520px){.settings-link > .settings-left > .settings-icon{flex-basis:30px !important}}
+
+.agent-chat{display:grid;gap:10px}.agent-messages{display:grid;gap:9px;max-height:360px;overflow:auto;padding:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}.agent-message{padding:10px 12px;border-radius:11px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.agent-message.user{justify-self:end;background:var(--accent2);color:var(--text)}.agent-message.assistant{justify-self:start;background:var(--panel);border:1px solid var(--line)}.agent-compose{display:flex;gap:8px}.agent-compose input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)}.agent-compose button:disabled{opacity:.55;cursor:not-allowed}.small-note{font-size:12px;color:var(--muted)}.match-item.bad{border-color:var(--amber)}.match-item.good{border-color:var(--green)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="logo">R</div><div>RemoteScout<span> AI</span></div></div>
+  <div class="top-actions"><div class="statusline"><i class="dot"></i><span id="topStatus">Agent paused</span></div><button class="iconbtn" aria-label="Notifications" onclick="showPage('notifications')">♧</button><button class="avatar" onclick="showPage('settings')">U</button></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sideNav">
+  <div class="navlabel">WORKSPACE</div>
+  <button class="navbtn active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>Overview</button>
+  <button class="navbtn" data-page="jobs" onclick="showPage('jobs')"><span class="ico">⌕</span>Find jobs</button>
+  <button class="navbtn" data-page="agent" onclick="showPage('agent')"><span class="ico">✳</span>AI agent</button>
+  <button class="navbtn" data-page="applications" onclick="showPage('applications')"><span class="ico">▤</span>Applications</button>
+  <button class="navbtn" data-page="documents" onclick="showPage('documents')"><span class="ico">▧</span>Documents</button>
+  <button class="navbtn" data-page="analytics" onclick="showPage('analytics')"><span class="ico">▥</span>Analytics</button>
+  <div class="navlabel">PREFERENCES</div>
+  <button class="navbtn" data-page="settings" onclick="showPage('settings')"><span class="ico">⚙</span>Settings</button>
+</aside>
+<main class="content">
+<section class="page active" id="page-home">
+  <div class="heading"><div><h1>Good day 👋</h1><div class="sub">Your remote-work command centre.</div></div><button class="btn" onclick="showPage('jobs')">Explore jobs →</button></div>
+  <div class="grid stats">
+    <div class="card"><div class="statlabel">Jobs discovered</div><div class="statnum" id="statJobs">—</div><div class="statfoot">Waiting for first live search</div></div>
+    <div class="card"><div class="statlabel">Strong matches</div><div class="statnum">—</div><div class="statfoot">Based on your profile</div></div>
+    <div class="card"><div class="statlabel">Applications</div><div class="statnum" id="statApps">0</div><div class="statfoot">Tracked in this workspace</div></div>
+    <div class="card"><div class="statlabel">Interviews</div><div class="statnum">0</div><div class="statfoot">Add updates as they arrive</div></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><div class="cardhead">Recommended next steps <span class="pill warn">Setup</span></div>
+      <div class="job"><div><div class="jobtitle">Complete your candidate profile</div><div class="jobmeta">Add skills, education and experience for accurate matching.</div></div><button class="btn secondary small" onclick="showPage('settings')">Open</button></div>
+      <div class="job"><div><div class="jobtitle">Add your CV</div><div class="jobmeta">Keep your source CV and portfolio ready.</div></div><button class="btn secondary small" onclick="showPage('documents')">Open</button></div>
+      <div class="job"><div><div class="jobtitle">Configure search preferences</div><div class="jobmeta">Choose frequency and opportunity categories.</div></div><button class="btn secondary small" onclick="showPage('settings')">Configure</button></div>
+    </div>
+    <div class="card"><div class="cardhead">Agent status <span class="pill warn" id="agentBadge">Not configured</span></div>
+      <p class="muted" id="agentMessage">Complete setup before enabling automated discovery.</p>
+      <div class="toggleRow"><div><b>Job discovery</b><div class="muted" style="font-size:12px">Enable scheduled searches</div></div><button class="toggle" id="agentToggle" onclick="toggleAgent()" aria-label="Toggle job discovery"></button></div>
+      <div class="notice">Alert preference only. No live searches or background scheduling run until a backend and approved job sources are connected.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="cardhead">Recent opportunities <button class="btn secondary small" onclick="showPage('jobs')">Browse</button></div><div class="empty">No live opportunities yet. Connect job sources during the integration stage.</div></div>
+</section>
+<section class="page" id="page-jobs">
+  <div class="heading"><div><h1>Find jobs</h1><div class="sub">Search and organise remote opportunities.</div></div></div>
+  <div class="toolbar"><input id="jobSearch" placeholder="Search job title or skill" oninput="filterJobs()"><select id="jobCategory" onchange="filterJobs()"><option value="">All categories</option><option>AI & data tasks</option><option>Website development</option><option>Mobile app development</option><option>Bot creation</option><option>Engineering</option><option>Virtual assistance</option><option>Customer support</option><option>Writing & research</option><option>Data analysis</option><option>Software development</option><option>Freelance projects</option><option>Other remote jobs</option></select></div>
+  <div class="notice">Live job-source integrations are not connected yet. For now, you can test the matching engine by pasting a real job listing below. Your profile and analysis stay on this device.</div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="cardhead">Analyse a job against your profile <span class="pill">Profile matching</span></div>
+    <div class="field"><label for="matchTitle">Job title</label><input id="matchTitle" placeholder="e.g. Remote AI Data Annotator"></div>
+    <div class="profile-grid">
+      <div class="field"><label for="matchCompany">Company / employer</label><input id="matchCompany" placeholder="Employer name"></div>
+      <div class="field"><label for="matchCountry">Who can apply?</label><select id="matchCountry"><option value="unknown">Not stated / unsure</option><option value="global">Worldwide applicants</option><option value="nigeria">Nigeria explicitly accepted</option><option value="restricted">Nigeria excluded / other location only</option></select></div>
+      <div class="field"><label for="matchLevel">Experience required</label><select id="matchLevel"><option value="unknown">Not stated</option><option value="entry">Entry level / no experience</option><option value="junior">Junior (1–2 years)</option><option value="mid">Mid-level (3–5 years)</option><option value="senior">Senior (6+ years)</option></select></div>
+      <div class="field"><label for="matchType">Work arrangement</label><select id="matchType"><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option><option value="unknown">Not stated</option></select></div>
+    </div>
+    <div class="field"><label for="matchDescription">Job description and requirements</label><textarea id="matchDescription" style="width:100%;min-height:150px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit" placeholder="Paste the job description, responsibilities, required skills and qualifications here..."></textarea></div>
+    <div class="field"><label for="matchPay">Pay information (optional)</label><input id="matchPay" placeholder="e.g. USD 8/hour, salary disclosed, unpaid"></div>
+    <button class="btn" onclick="analyseJob()">Analyse job match</button>
+    <div id="matchResult" style="margin-top:14px" aria-live="polite"></div>
+  </div>
+  <div class="card"><div class="cardhead">Live opportunities</div><div class="empty">No live jobs loaded yet. Connect approved job sources during the integration stage.</div></div>
+</section>
+<section class="page" id="page-agent">
+  <div class="heading"><div><h1>AI agent</h1><div class="sub">Control how RemoteScout discovers and evaluates opportunities.</div></div></div>
+  <div class="card agent-chat" style="margin-bottom:14px">
+    <div class="cardhead">RemoteScout assistant <span class="pill warn" id="agentConnectionBadge">Backend not connected</span></div>
+    <p class="small-note">Messages are sent only to your configured RemoteScout backend. No sample AI replies are generated. The backend must be deployed and configured before live AI assistance is available. Only the message text is sent by this page; candidate profile fields and application records are not included.</p>
+    <label class="small-note" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="agentConsent"> I consent to sending the message I type to the configured RemoteScout AI backend for this response. I understand the backend operator may process that message.</label>
+    <div class="agent-messages" id="agentMessages" role="log" aria-live="polite"><div class="agent-message assistant">I’m ready to help with your remote-job search when the secure AI backend is connected. You can ask about matching, career planning or application preparation.</div></div>
+    <form class="agent-compose" id="agentForm"><label class="sr-only" for="agentInput">Message the assistant</label><input id="agentInput" maxlength="4000" autocomplete="off" placeholder="Ask about jobs, skills or applications…" required><button class="btn" id="agentSend" type="submit">Send</button></form>
+    <div class="small-note" id="agentRequestStatus" aria-live="polite">API endpoint: /api/agent</div>
+  </div>
+  <div class="card">
+    <div class="cardhead">Automation mode <span class="pill">Approval required</span></div>
+    <p class="muted">RemoteScout is designed to prepare applications and support permitted workflows. This frontend does not submit applications. It will ask before uncertain, sensitive or high-impact actions.</p>
+    <div class="notice">Approval is always required for contracts, payments, identity checks, sensitive personal data and any application containing claims that need your confirmation.</div>
+    <div class="toggleRow"><div><b>Scheduled job discovery</b><div class="muted" style="font-size:12px">Saved frequency preference; cloud scheduling is not connected</div></div><button class="toggle" id="agentToggle2" onclick="toggleAgent()"></button></div>
+    <div class="toggleRow"><div><b>Immediate excellent-match alerts</b><div class="muted" style="font-size:12px">Alert when a strong opportunity is found</div></div><span class="pill">On</span></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="cardhead">Decision rules</div>
+    <div class="job"><div><b>Excellent match</b><div class="jobmeta">Prioritise for review; no application is submitted automatically by this frontend.</div></div><span class="pill">Priority</span></div>
+    <div class="job"><div><b>Uncertain eligibility</b><div class="jobmeta">Ask you to review before applying.</div></div><span class="pill warn">Approval</span></div>
+    <div class="job"><div><b>Suspicious listing</b><div class="jobmeta">Do not apply; flag for review.</div></div><span class="pill warn">Block</span></div>
+  </div>
+</section>
+<section class="page" id="page-applications">
+  <div class="heading"><div><h1>Applications</h1><div class="sub">Keep every opportunity and follow-up organised.</div></div><button class="btn" onclick="addApplication()">＋ Add application</button></div>
+  <div class="toolbar"><input id="appSearch" placeholder="Search employer or role" oninput="renderApps()"><select id="appFilter" onchange="renderApps()"><option value="">All statuses</option><option>Preparing</option><option>Awaiting approval</option><option>Submitted</option><option>Interview</option><option>Rejected</option></select></div>
+  <div class="card" id="appList"><div class="empty">No applications tracked yet. Add an application when you apply for a role.</div></div>
+</section>
+<section class="page" id="page-documents">
+  <div class="heading"><div><h1>CV & documents</h1><div class="sub">Manage the documents used to prepare applications.</div></div></div>
+  <div class="card"><div class="cardhead">Candidate documents</div><div class="field"><label for="cvFile">Upload your main CV</label><input id="cvFile" type="file" accept=".pdf,.doc,.docx"></div><div class="notice">This prototype does not upload or store files remotely. Secure document storage will be added with the backend.</div><div class="field"><label for="portfolio">Portfolio or work-sample link</label><input id="portfolio" placeholder="https://..."></div><button class="btn" onclick="savePortfolio()">Save link on this device</button><p class="muted" id="portfolioStatus" style="font-size:12px"></p></div>
+</section>
+<section class="page" id="page-analytics">
+  <div class="heading"><div><h1>Performance</h1><div class="sub">Understand your job-search progress.</div></div></div>
+  <div class="grid stats"><div class="card"><div class="statlabel">Tracked applications</div><div class="statnum" id="analyticsApps">0</div></div><div class="card"><div class="statlabel">Interviews</div><div class="statnum" id="analyticsInterviews">0</div></div><div class="card"><div class="statlabel">Offers</div><div class="statnum" id="analyticsOffers">0</div></div><div class="card"><div class="statlabel">Response rate</div><div class="statnum" id="analyticsResponse">—</div></div></div>
+  <div class="card"><div class="cardhead">Application status breakdown</div><div id="analyticsBreakdown" class="match-list"><div class="empty">No application records yet.</div></div></div>
+  <div class="card" style="margin-top:14px"><div class="cardhead">Recent activity</div><div id="analyticsActivity"><div class="empty">No recorded activity yet.</div></div></div>
+</section>
+<section class="page" id="page-settings">
+  <div class="heading"><div><h1>Settings</h1><div class="sub">Choose a section to manage your preferences.</div></div></div>
+  <div class="settings-menu">
+    <button class="card settings-link" onclick="showPage('setting-profile')"><span class="settings-left"><span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><span class="settings-copy"><b>Candidate profile</b><small>Your personal details, education and skills</small></span></span><span class="settings-arrow" aria-hidden="true">›</span></button>
+    <button class="card settings-link" onclick="showPage('setting-schedule')"><span class="settings-left"><span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9h17M12 12v3l2 1"/></svg></span><span class="settings-copy"><b>Job discovery schedule</b><small>Search frequency and time zone</small></span></span><span class="settings-arrow" aria-hidden="true">›</span></button>
+    <button class="card settings-link" onclick="showPage('setting-notifications')"><span class="settings-left"><span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-2.5 7-2.5 9h17C20.5 16 18 16 18 9Z"/><path d="M10 21h4"/></svg></span><span class="settings-copy"><b>Notifications</b><small>Alerts, application updates and reminders</small></span></span><span class="settings-arrow" aria-hidden="true">›</span></button>
+    <button class="card settings-link" onclick="showPage('setting-appearance')"><span class="settings-left"><span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z"/></svg></span><span class="settings-copy"><b>Appearance</b><small>System, Light, Dark and AMOLED themes</small></span></span><span class="settings-arrow" aria-hidden="true">›</span></button>
+  </div>
+</section>
+<section class="page" id="page-setting-schedule">
+  <div class="heading"><div><button class="btn secondary small" onclick="showPage('settings')">← Back to Settings</button><h1 style="margin-top:12px">Job discovery schedule</h1><div class="sub">Control how often the agent looks for opportunities.</div></div></div>
+  <div class="card">
+    <div class="field"><label for="frequency">Search frequency</label><select id="frequency" onchange="saveSettings()"><option value="1">Once daily</option><option value="3" selected>Three times daily</option><option value="6">Every four hours</option><option value="12">Every two hours</option><option value="continuous">Continuous monitoring (where supported)</option><option value="manual">Manual search only</option></select></div>
+    <div class="field"><label for="timezone">Time zone</label><select id="timezone" onchange="saveSettings()"><option value="Africa/Lagos">Africa/Lagos (WAT)</option><option value="UTC">UTC</option><option value="Europe/London">Europe/London</option><option value="America/New_York">America/New_York</option></select></div>
+    <div class="notice" id="scheduleStatus">Your schedule preference is saved on this device in this prototype. Actual scheduling requires the cloud backend.</div>
+  </div>
+</section>
+<section class="page" id="page-setting-notifications">
+  <div class="heading"><div><button class="btn secondary small" onclick="showPage('settings')">← Back to Settings</button><h1 style="margin-top:12px">Notifications</h1><div class="sub">Choose which updates you want to receive.</div></div></div>
+  <div class="card">
+    <div class="toggleRow"><div><b>Excellent opportunity alerts</b><div class="muted" style="font-size:12px">Immediate alerts for high-quality matches</div></div><button class="toggle on" id="excellentToggle" onclick="flip(this)" aria-label="Toggle excellent opportunity alerts"></button></div>
+    <div class="toggleRow"><div><b>Application status updates</b><div class="muted" style="font-size:12px">Submission confirmations and employer replies</div></div><button class="toggle on" onclick="flip(this)" aria-label="Toggle application updates"></button></div>
+    <div class="toggleRow"><div><b>Interview and deadline reminders</b><div class="muted" style="font-size:12px">Important dates and follow-ups</div></div><button class="toggle on" onclick="flip(this)" aria-label="Toggle reminders"></button></div>
+    <div class="toggleRow"><div><b>Daily summary</b><div class="muted" style="font-size:12px">A daily digest of agent activity</div></div><button class="toggle" onclick="flip(this)" aria-label="Toggle daily summary"></button></div>
+  </div>
+</section>
+<section class="page" id="page-setting-profile">
+  <div class="heading"><div><button class="btn secondary small" onclick="showPage('settings')">← Back to Settings</button><h1 style="margin-top:12px">Candidate profile</h1><div class="sub">Add only accurate details. These help the matching engine find suitable roles.</div></div></div>
+  <div class="card">
+    <div class="profile-section-title" style="margin-top:0;padding-top:0;border:0">Basic information</div>
+    <div class="profile-grid">
+      <div class="field"><label for="name">Preferred name</label><input id="name" autocomplete="name" placeholder="Your name"></div>
+      <div class="field"><label for="country">Country of residence</label><input id="country" autocomplete="country-name" placeholder="e.g. Nigeria"></div>
+      <div class="field"><label for="city">City / region (optional)</label><input id="city" placeholder="e.g. Lagos"></div>
+      <div class="field"><label for="email">Email (optional)</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+      <div class="field full"><label for="headline">Professional headline (optional)</label><input id="headline" placeholder="e.g. Entry-level support and engineering candidate"></div>
+    </div>
+    <div class="profile-section-title">Work eligibility</div>
+    <div class="profile-grid">
+      <div class="field"><label for="workEligibility">Work eligibility</label><select id="workEligibility"><option value="">Not specified</option><option>Authorized to work in my country of residence</option><option>Require employer sponsorship</option><option>Available as a remote contractor / freelancer</option><option>Other / needs review</option></select></div>
+      <div class="field"><label for="eligibleCountries">Other countries / regions where you can work (optional)</label><input id="eligibleCountries" placeholder="e.g. Nigeria; Ghana; EU (if applicable)"></div>
+      <div class="field full"><label for="eligibilityNotes">Work eligibility notes (optional)</label><textarea id="eligibilityNotes" placeholder="Add any relevant restrictions or details. Never claim a work permit or visa you do not have."></textarea></div>
+    </div>
+    <div class="profile-section-title">Education and experience</div>
+    <div class="profile-grid">
+      <div class="field"><label for="education">Highest qualification</label><input id="education" placeholder="e.g. BSc Mechanical Engineering"></div>
+      <div class="field"><label for="fieldStudy">Field of study</label><input id="fieldStudy" placeholder="e.g. Mechanical Engineering"></div>
+      <div class="field"><label for="experienceLevel">Experience level</label><select id="experienceLevel"><option value="">Choose level</option><option>Entry level</option><option>Internship</option><option>Junior</option><option>Mid-level</option><option>Senior</option><option>Career changer</option></select></div>
+      <div class="field"><label for="yearsExperience">Years of relevant experience</label><select id="yearsExperience"><option value="">Not specified</option><option>Less than 1 year</option><option>1–2 years</option><option>3–5 years</option><option>6–10 years</option><option>More than 10 years</option></select></div>
+      <div class="field full"><label for="experience">Relevant work experience (optional)</label><textarea id="experience" placeholder="Briefly describe roles, responsibilities or projects. Include role, employer, dates and measurable duties where known. Do not add anything you cannot verify."></textarea></div>
+      <div class="field full"><label for="certifications">Certifications and professional training (optional)</label><textarea id="certifications" placeholder="List certificates, issuing organisations and dates. Leave blank if none."></textarea></div>
+      <div class="field full"><label for="projects">Projects and practical experience (optional)</label><textarea id="projects" placeholder="Describe relevant projects, tools used, your contribution and links or evidence where available."></textarea></div>
+    </div>
+    <div class="profile-section-title">Skills and languages</div>
+    <div class="profile-grid">
+      <div class="field full"><label for="skills">Skills (comma separated)</label><textarea id="skills" placeholder="e.g. communication, research, problem-solving, mechanical design"></textarea></div>
+      <div class="field full"><label for="tools">Software, platforms and tools (optional)</label><textarea id="tools" placeholder="e.g. SolidWorks, Excel, Google Workspace, WordPress, Python"></textarea></div>
+      <div class="field full"><label for="languages">Languages and proficiency (optional)</label><textarea id="languages" placeholder="e.g. English — fluent; Yoruba — conversational"></textarea></div>
+    </div>
+    <div class="profile-section-title">Work preferences</div>
+    <div class="profile-grid">
+      <div class="field"><label for="workType">Preferred work type</label><select id="workType"><option value="">No preference</option><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Freelance / project-based</option><option>Internship</option><option>Any suitable type</option></select></div>
+      <div class="field"><label for="availability">Availability</label><select id="availability"><option value="">Not specified</option><option>Immediately</option><option>Within 2 weeks</option><option>Within 1 month</option><option>Flexible</option></select></div>
+      <div class="field full"><label for="jobCategories">Preferred job areas</label><textarea id="jobCategories" placeholder="e.g. AI evaluation, customer support, virtual assistance, engineering, web development"></textarea><div class="profile-note">Separate areas with commas. You can change these any time.</div></div>
+      <div class="field"><label for="employmentStatus">Current employment status (optional)</label><select id="employmentStatus"><option value="">Not specified</option><option>Employed</option><option>Self-employed</option><option>Student</option><option>Serving / national service</option><option>Unemployed</option><option>Prefer not to say</option></select></div>
+      <div class="field"><label for="hours">Preferred hours (optional)</label><select id="hours"><option value="">No preference</option><option>Flexible hours</option><option>Daytime</option><option>Evening</option><option>Night / overnight</option><option>Part-time hours</option></select></div>
+      <div class="field"><label for="salary">Minimum pay expectation (optional)</label><input id="salary" placeholder="e.g. USD 500/month"></div>
+      <div class="field"><label for="portfolioProfile">Portfolio / LinkedIn URL (optional)</label><input id="portfolioProfile" type="url" placeholder="https://..."></div>
+    </div>
+    <div class="profile-progress"><div class="profile-progress-top"><b>Profile completeness</b><span id="profileProgressText">0% · Add key details</span></div><div class="profile-progress-track"><div id="profileProgressBar"></div></div><div class="profile-note">This is a guide, not an eligibility score. Optional details can be left blank.</div></div>
+    <div class="notice">Your profile is currently saved only in this browser on this device. Cloud sync and account security will be added with the backend.</div>
+    <button class="btn" onclick="saveProfile()">Save candidate profile</button> <span class="muted" id="profileStatus" style="font-size:12px" aria-live="polite"></span>
+  </div>
+</section>
+<section class="page" id="page-setting-appearance">
+  <div class="heading"><div><button class="btn secondary small" onclick="showPage('settings')">← Back to Settings</button><h1 style="margin-top:12px">Appearance</h1><div class="sub">Choose how RemoteScout looks.</div></div></div>
+  <div class="card">
+    <p class="muted" style="margin:0">Your appearance choice is saved on this device.</p>
+    <div class="theme-options" role="group" aria-label="Choose appearance">
+      <button type="button" class="theme-choice" data-theme-choice="system" onclick="setTheme('system')">System</button>
+      <button type="button" class="theme-choice" data-theme-choice="light" onclick="setTheme('light')">Light</button>
+      <button type="button" class="theme-choice" data-theme-choice="dark" onclick="setTheme('dark')">Dark</button>
+      <button type="button" class="theme-choice" data-theme-choice="amoled" onclick="setTheme('amoled')">AMOLED</button>
+    </div>
+  </div>
+</section>
+<section class="page" id="page-notifications"><div class="heading"><div><h1>Notifications</h1><div class="sub">Important updates from your agent.</div></div></div><div class="empty">No notifications yet. Excellent-match alerts will appear here after live integrations are enabled.</div></section>
+</main>
+</div>
+<nav class="mobile-nav">
+  <button class="navbtn active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span><span>Home</span></button>
+  <button class="navbtn" data-page="jobs" onclick="showPage('jobs')"><span class="ico">⌕</span><span>Jobs</span></button>
+  <button class="navbtn" data-page="agent" onclick="showPage('agent')"><span class="ico">✳</span><span>Agent</span></button>
+  <button class="navbtn" data-page="applications" onclick="showPage('applications')"><span class="ico">▤</span><span>Applied</span></button>
+  <button class="navbtn" data-page="settings" onclick="showPage('settings')"><span class="ico">⚙</span><span>Settings</span></button>
+</nav>
+<div class="footer">RemoteScout AI · Dashboard prototype · No live job searches or applications are performed by this version.</div>
+</div>
+<script>
+'use strict';
+
+/* RemoteScout frontend core. Existing rs_* storage keys are intentionally retained. */
+const pages=['home','jobs','agent','applications','documents','analytics','settings','setting-schedule','setting-notifications','setting-profile','setting-appearance','notifications'];
+const $ = id => document.getElementById(id);
+const safeStore = {
+  get(key, fallback=null){ try { const v=localStorage.getItem(key); return v===null?fallback:v; } catch(e){ console.warn('Storage read failed:',key,e); return fallback; } },
+  set(key, value){ try { localStorage.setItem(key,String(value)); return true; } catch(e){ console.error('Storage write failed:',key,e); return false; } },
+  json(key, fallback){ try { const v=localStorage.getItem(key); return v===null?fallback:JSON.parse(v); } catch(e){ console.warn('Invalid stored JSON:',key,e); return fallback; } }
+};
+
+function applyTheme(theme){
+  if(!['system','light','dark','amoled'].includes(theme)) theme='system';
+  if(theme==='system') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme',theme);
+  document.querySelectorAll('[data-theme-choice]').forEach(b=>{
+    const active=b.dataset.themeChoice===theme;
+    b.classList.toggle('active',active); b.setAttribute('aria-pressed',String(active));
+  });
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.content=theme==='amoled'?'#000000':theme==='dark'?'#0d1422':theme==='light'?'#f4f6fb':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'#0d1422':'#f4f6fb');
+}
+function setTheme(theme){ if(!['system','light','dark','amoled'].includes(theme))return; safeStore.set('rs_theme',theme); applyTheme(theme); }
+
+let currentPage='home', navigationReady=false, handlingPop=false;
+function renderPage(p){
+  if(!pages.includes(p))p='home';
+  currentPage=p;
+  pages.forEach(x=>{const el=$('page-'+x);if(el)el.classList.toggle('active',x===p)});
+  const navPage=p.startsWith('setting-')?'settings':p;
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===navPage));
+  if(p==='applications')renderApps();
+  if(p==='analytics')renderAnalytics();
+  if(p==='setting-profile')updateProfileProgress();
+  window.scrollTo({top:0,behavior:'auto'});
+}
+function showPage(p){
+  if(!pages.includes(p))return;
+  if(p===currentPage){renderPage(p);return;}
+  renderPage(p);
+  if(navigationReady&&!handlingPop){
+    try{history.pushState({rsPage:p},'', '#'+p);}
+    catch(e){console.warn('History navigation unavailable; using hash fallback',e);location.hash=p;}
+  }
+}
+function restorePageFromLocation(){
+  const hash=decodeURIComponent((location.hash||'').replace(/^#/,''));
+  const p=pages.includes(hash)?hash:'home';
+  handlingPop=true;renderPage(p);handlingPop=false;
+}
+window.addEventListener('popstate',e=>{
+  const p=e.state&&pages.includes(e.state.rsPage)?e.state.rsPage:null;
+  handlingPop=true;renderPage(p||((location.hash||'').slice(1))||'home');handlingPop=false;
+});
+window.addEventListener('hashchange',()=>{if(!handlingPop)restorePageFromLocation();});
+function flip(b){b.classList.toggle('on');b.setAttribute('aria-pressed',String(b.classList.contains('on')));saveNotificationPrefs();}
+function loadNotificationPrefs(){
+  const defaults={'excellentToggle':true};
+  document.querySelectorAll('#page-setting-notifications .toggleRow button.toggle').forEach((b,i)=>{
+    const key='rs_notify_'+i, saved=safeStore.get(key,null);
+    const on=saved===null?(i<3):saved==='true';
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+  });
+}
+function saveNotificationPrefs(){
+  document.querySelectorAll('#page-setting-notifications .toggleRow button.toggle').forEach((b,i)=>safeStore.set('rs_notify_'+i,b.classList.contains('on')));
+}
+let agentOn=safeStore.get('rs_agent_enabled','false')==='true';
+function syncAgent(){
+  ['agentToggle','agentToggle2'].forEach(id=>{const e=$(id);if(e){e.classList.toggle('on',agentOn);e.setAttribute('aria-pressed',String(agentOn));}});
+  if($('topStatus'))$('topStatus').textContent=agentOn?'Enabled · backend required':'Agent paused';
+  if($('agentBadge'))$('agentBadge').textContent=agentOn?'Enabled · not connected':'Not configured';
+  if($('agentMessage'))$('agentMessage').textContent=agentOn?'Discovery preference enabled. Actual searches require a connected backend and job-source integrations.':'Enable the discovery preference after configuring the backend.';
+}
+function toggleAgent(){agentOn=!agentOn;safeStore.set('rs_agent_enabled',agentOn);syncAgent();}
+function saveSettings(){
+  const f=$('frequency').value,z=$('timezone').value;
+  safeStore.set('rs_frequency',f);safeStore.set('rs_timezone',z);
+  $('scheduleStatus').textContent='Preference saved on this device: '+({'1':'Once daily','3':'Three times daily','6':'Every four hours','12':'Every two hours','continuous':'Continuous monitoring (where supported)','manual':'Manual search only'}[f]||f)+' · '+z+'. This does not schedule searches until a cloud backend is connected.';
+}
+const profileKeys=['name','country','city','email','headline','workEligibility','eligibleCountries','eligibilityNotes','education','fieldStudy','experienceLevel','yearsExperience','experience','certifications','projects','skills','tools','languages','workType','availability','jobCategories','employmentStatus','hours','salary','portfolioProfile'];
+function updateProfileProgress(){
+  const required=['name','country','education','experienceLevel','skills','jobCategories','workType'];
+  const done=required.filter(k=>{const el=$(k);return el&&el.value.trim()!==''}).length;
+  const pct=Math.round(done/required.length*100);
+  if($('profileProgressBar'))$('profileProgressBar').style.width=pct+'%';
+  if($('profileProgressText'))$('profileProgressText').textContent=pct+'% · '+(pct===100?'Key details added':done+' of '+required.length+' key details');
+}
+function saveProfile(){
+  const p={};profileKeys.forEach(k=>{const el=$(k);p[k]=el?el.value.trim():''});
+  if(!safeStore.set('rs_profile',JSON.stringify(p))){$('profileStatus').textContent='Could not save. Check browser storage availability.';return;}
+  $('profileStatus').textContent='Profile saved on this device.';updateProfileProgress();
+}
+function savePortfolio(){
+  const value=$('portfolio').value.trim();
+  if(value&&!/^https?:\/\//i.test(value)){$('portfolioStatus').textContent='Enter a valid http:// or https:// link.';return;}
+  if(safeStore.set('rs_portfolio',value))$('portfolioStatus').textContent='Link saved locally.';
+  else $('portfolioStatus').textContent='Could not save the link.';
+}
+let apps=[];
+function persistApps(){return safeStore.set('rs_apps',JSON.stringify(apps));}
+function addApplication(){
+  const role=prompt('Job title or role:');if(!role||!role.trim())return;
+  const company=prompt('Employer or company:')||'Not specified';
+  const now=new Date().toISOString();
+  apps.unshift({id:makeId(),role:role.trim(),company:company.trim(),status:'Preparing',createdAt:now,history:[{status:'Preparing',at:now}]});
+  if(!persistApps())alert('Storage is unavailable. Your application may not be saved.');
+  renderApps();
+}
+function makeId(){return 'rs_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);}
+function renderApps(){
+  const q=($('appSearch')?.value||'').toLowerCase(),f=$('appFilter')?.value||'';
+  const list=apps.filter(a=>(String(a.role||'')+' '+String(a.company||'')).toLowerCase().includes(q)&&(!f||a.status===f));
+  const el=$('appList');
+  if(el){
+    if(!list.length)el.innerHTML='<div class="empty">No matching applications. Add an application to start tracking.</div>';
+    else el.innerHTML=list.map(a=>'<div class="job"><div><div class="jobtitle">'+escapeHtml(a.role)+'</div><div class="jobmeta">'+escapeHtml(a.company)+' · '+escapeHtml(a.status||'Preparing')+'</div></div><button class="btn secondary small" data-app-id="'+escapeHtml(a.id)+'" onclick="changeStatusById(this.dataset.appId)">Update</button></div>').join('');
+  }
+  if($('statApps'))$('statApps').textContent=apps.length;
+  renderAnalytics();
+}
+function renderAnalytics(){
+  const count=apps.length, interviews=apps.filter(a=>a.status==='Interview').length, offers=apps.filter(a=>a.status==='Offer').length;
+  const responded=apps.filter(a=>['Interview','Rejected','Offer'].includes(a.status)).length;
+  const submitted=apps.filter(a=>['Submitted','Interview','Rejected','Offer'].includes(a.status)).length;
+  if($('analyticsApps'))$('analyticsApps').textContent=count;
+  if($('analyticsInterviews'))$('analyticsInterviews').textContent=interviews;
+  if($('analyticsOffers'))$('analyticsOffers').textContent=offers;
+  if($('analyticsResponse'))$('analyticsResponse').textContent=submitted?Math.round(responded/submitted*100)+'%':'—';
+  const homeInterview=document.querySelector('#page-home .stats .card:nth-child(4) .statnum');
+  if(homeInterview)homeInterview.textContent=interviews;
+  const states=['Preparing','Awaiting approval','Submitted','Interview','Rejected','Offer'];
+  const breakdown=$('analyticsBreakdown');
+  if(breakdown)breakdown.innerHTML=count?states.map(st=>'<div class="match-item"><b>'+escapeHtml(st)+'</b> · '+apps.filter(a=>a.status===st).length+'</div>').join(''):'<div class="empty">No application records yet. Statistics will appear after you add applications.</div>';
+  const events=[];
+  apps.forEach(a=>{
+    if(a.createdAt)events.push({at:a.createdAt,role:a.role,company:a.company,label:'Application added'});
+    if(Array.isArray(a.history))a.history.forEach((h,index)=>{if(index>0&&h&&h.at&&h.status)events.push({at:h.at,role:a.role,company:a.company,label:'Status: '+h.status});});
+    else if(a.updatedAt)events.push({at:a.updatedAt,role:a.role,company:a.company,label:'Status: '+(a.status||'updated')});
+  });
+  events.sort((a,b)=>new Date(b.at)-new Date(a.at));
+  const activity=$('analyticsActivity');
+  if(activity)activity.innerHTML=events.length?events.slice(0,12).map(e=>'<div class="job"><div><b>'+escapeHtml(e.label)+'</b><div class="jobmeta">'+escapeHtml(e.role||'Role not specified')+' · '+escapeHtml(e.company||'Employer not specified')+'</div></div><span class="muted" style="font-size:12px">'+escapeHtml(new Date(e.at).toLocaleString())+'</span></div>').join(''):'<div class="empty">No recorded activity yet.</div>';
+}
+function changeStatusById(id){
+  const app=apps.find(a=>a.id===id);if(!app)return;
+  const opts=['Preparing','Awaiting approval','Submitted','Interview','Rejected','Offer'];
+  const next=prompt('Enter status: '+opts.join(', '),app.status);
+  if(opts.includes(next)&&next!==app.status){
+    const now=new Date().toISOString();app.status=next;app.updatedAt=now;
+    if(!Array.isArray(app.history))app.history=[];
+    app.history.push({status:next,at:now});
+    if(!persistApps())alert('Could not save the status update.');renderApps();
+  }
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* Explainable job matching: only requested requirements affect the skills score.
+   Unknown data is marked unconfirmed rather than treated as a hard rejection. */
+const skillCatalog=[
+ ['Communication',['communication','written communication','verbal communication','interpersonal skills','customer interaction','communicate clearly'],['customer service','virtual assistance','client relations']],
+ ['Problem-solving',['problem solving','problem-solving','analytical skills','critical thinking','troubleshooting'],['python','web development','technical support','research']],
+ ['Computer literacy',['basic computer skills','computer skills','computer literacy','digital literacy','computer proficiency'],['google workspace','microsoft office','excel','github','python']],
+ ['Spreadsheets',['microsoft excel','ms excel','excel','spreadsheets','spreadsheet skills','google sheets'],['data entry','google workspace','data analysis']],
+ ['Customer support',['customer support','customer service','respond to customer','customer enquiries','customer inquiries','customer questions'],['communication','virtual assistance','help desk']],
+ ['Technical support',['technical support','it support','help desk','technical troubleshooting','troubleshoot technical'],['python','html','github','web development','computer literacy']],
+ ['Data annotation',['data annotation','data labelling','data labeling','label data','annotate data'],['quality assurance','research','attention to detail']],
+ ['Research',['research skills','online research','desk research','information gathering'],['writing','data analysis','critical thinking']],
+ ['Writing',['written content','content writing','technical writing','copywriting','documentation'],['communication','research']],
+ ['Programming',['programming','software development','write code','coding','software engineering'],['python','javascript','html','github']],
+ ['Web development',['web development','website development','frontend','front-end','backend','back-end'],['html','css','javascript','wordpress']],
+ ['Data analysis',['data analysis','analyse data','analyze data','data reporting','data visualisation','data visualization'],['excel','google sheets','python','statistics']],
+ ['Virtual assistance',['virtual assistant','administrative support','calendar management','email management'],['communication','google workspace','customer support']],
+ ['Attention to detail',['attention to detail','detail oriented','detail-oriented','accuracy','accurate data entry'],['quality assurance','proofreading','research']]
+];
+const aliases={
+ 'js':'javascript','ms excel':'excel','microsoft office':'office tools','google workspace':'office tools',
+ 'customer care':'customer support','helpdesk':'technical support','it help desk':'technical support',
+ 'web design':'web development','website creation':'web development','data labelling':'data annotation',
+ 'data labeling':'data annotation','virtual assistance':'virtual assistant','critical thinking':'problem solving'
+};
+function norm(x){return String(x||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+#.]+/g,' ').trim();}
+function tokens(x){return String(x||'').split(/[,;\n|]+/).map(v=>v.trim()).filter(v=>v.length>1);}
+function containsTerm(source,term){
+  const s=' '+norm(source)+' ',t=' '+norm(term)+' ';
+  return !!norm(term)&&s.includes(t);
+}
+function profileCorpus(p){return [p.skills,p.tools,p.experience,p.projects,p.certifications,p.education,p.fieldStudy,p.headline].filter(Boolean).join(' ');}
+function inferEligibility(description,manual,profileCountry){
+  const d=norm(description);
+  const mentionsNigeria=/\b(?:nigeria|nigerian|nigerians)\b/.test(d);
+  const explicitNegative=[
+    /\b(?:we )?do not accept (?:any )?(?:applicants|candidates|workers|residents) from nigeria\b/,
+    /\b(?:applicants|candidates|workers|residents) (?:who are )?based in nigeria (?:are )?(?:not eligible|not accepted|unable to apply|cannot apply|will not be considered)\b/,
+    /\b(?:applicants|candidates|workers|residents) from nigeria (?:are )?(?:not eligible|not accepted|unable to apply|cannot apply|will not be considered)\b/,
+    /\b(?:we )?cannot hire (?:nigerian residents|nigerians|people from nigeria|applicants from nigeria)\b/,
+    /\bnigerian (?:applicants|candidates|residents) (?:are )?(?:not eligible|not accepted|cannot apply|will not be considered)\b/,
+    /\bnigeria (?:is )?(?:excluded|not supported|unsupported|not eligible|not available|not permitted)\b/,
+    /\b(?:not available|unavailable|not supported|not permitted) in nigeria\b/,
+    /\bnot hiring in nigeria\b/,
+    /\bno (?:applicants|candidates|workers|residents) from nigeria\b/,
+    /\b(?:worldwide|global(?:ly)?|all countries|africa(?:n countries)?|sub saharan africa)\b.{0,55}\b(?:except|excluding|not including|other than) nigeria\b/,
+    /\b(?:except|excluding|not including|other than) nigeria\b/,
+    /\b(?:only|must be) (?:us|usa|united states) residents\b/,
+    /\bposition is only available to (?:us|usa|united states) residents\b/,
+    /\b(?:us|usa|united states) residents only\b/,
+    /\bmust reside in (?:the )?(?:us|usa|united states)\b/,
+    /\b(?:uk|united kingdom|canada|europe) residents only\b/
+  ];
+  const explicitPositive=[
+    /\bnigeria (?:is )?(?:accepted|eligible|supported|included)\b/,
+    /\b(?<!do not )(?<!don t )(?<!cannot )(?:we )?(?:accept|welcome|consider|hire) (?:applicants|candidates|workers|residents|people)? ?(?:from|in) nigeria\b/,
+    /\b(?:applicants|candidates|residents|workers) from nigeria (?:are )?(?:welcome|accepted|eligible|supported|encouraged)\b/,
+    /\b(?:applicants|candidates|residents|workers) based in nigeria (?:are )?(?:welcome|accepted|eligible|supported)\b/,
+    /\bnigerian (?:applicants|candidates|residents) (?:are )?(?:welcome|accepted|eligible|encouraged)\b/,
+    /\b(?:we )?welcome nigerians\b/,
+    /\b(?:applicants|candidates|workers) in nigeria (?:can apply|are eligible|are welcome)\b/,
+    /\bopen to (?:applicants|candidates|workers|residents) from nigeria\b/,
+    /\bnigeria based (?:applicants|candidates|workers) (?:can apply|are eligible)\b/
+  ];
+  const globalStatement=/\b(?:worldwide|work from anywhere|anywhere in the world|global applicants|globally remote|open globally|all countries|applicants from any country)\b/.test(d);
+  const africaStatement=/\b(?:africa|african countries|sub saharan africa)\b/.test(d) && /\b(?:eligible|welcome|accepted|open to|hire|accept|can apply|applicants)\b/.test(d);
+  const negative=explicitNegative.some(r=>r.test(d));
+  const positive=explicitPositive.some(r=>r.test(d));
+  const globalException=/\b(?:except|excluding|not including|other than) nigeria\b/.test(d);
+  const globalPositive=globalStatement&&!globalException;
+  const africaPositive=africaStatement&&!globalException;
+
+  // Conflicting explicit claims are never auto-resolved.
+  if((negative&&positive) || (positive&&globalException))
+    return {value:'unknown',reason:'The listing contains conflicting or ambiguous location wording. Verify eligibility directly with the employer.'};
+  if(negative)
+    return {value:'restricted',reason:'The listing excludes Nigeria or restricts applicants to another location.'};
+  if(positive)
+    return {value:'nigeria',reason:'The listing explicitly states that Nigerian / Nigeria-based applicants are accepted or welcome.'};
+  if(globalPositive)
+    return {value:'global',reason:'The listing explicitly allows worldwide applicants and no Nigeria-specific exclusion was detected.'};
+  if(africaPositive)
+    return {value:'nigeria',reason:'The listing explicitly opens eligibility to Africa-based applicants. Check any country list or employer-specific exceptions.'};
+
+  // Manual selection is used only when the listing itself is not contradictory.
+  if(manual==='restricted')return {value:'restricted',reason:'You manually marked Nigeria as excluded / another location only.'};
+  if(manual==='nigeria')return {value:'nigeria',reason:'You manually confirmed that Nigeria is accepted.'};
+  if(manual==='global')return {value:'global',reason:'You manually confirmed worldwide eligibility.'};
+  if(mentionsNigeria)return {value:'unknown',reason:'Nigeria is mentioned, but the wording does not clearly establish acceptance or exclusion.'};
+  return {value:'unknown',reason:'No reliable country eligibility statement was detected.'};
+}
+function analyseJob(){
+ const p=safeStore.json('rs_profile',{})||{};
+ const title=$('matchTitle').value.trim(),company=$('matchCompany').value.trim(),desc=$('matchDescription').value.trim();
+ const manual=$('matchCountry').value,level=$('matchLevel').value,work=$('matchType').value,pay=$('matchPay').value.trim(),out=$('matchResult');
+ if(!title||!desc){out.innerHTML='<div class="notice">Please enter the job title and paste its description before analysing.</div>';return;}
+ const fullText=title+' '+desc;
+ const mandatoryContext=norm(desc.slice(0,Math.max(0,desc.search(/\b(preferred|nice to have|bonus|desirable)\b/i)>=0?desc.search(/\b(preferred|nice to have|bonus|desirable)\b/i):desc.length)));
+ const requiredSkills=[];
+ skillCatalog.forEach(([name,direct,related])=>{
+   const all=[...direct,...related];
+   if(all.some(t=>containsTerm(fullText,t))){
+     const preferred=all.some(t=>containsTerm(desc.slice(Math.max(0,desc.search(/\b(preferred|nice to have|bonus|desirable)\b/i))),t)) && /\b(preferred|nice to have|bonus|desirable)\b/i.test(desc);
+     const mandatory=!preferred && (/\b(required|must have|must possess|essential|minimum qualifications|requirements)\b/i.test(desc)||direct.some(t=>containsTerm(mandatoryContext,t)));
+     requiredSkills.push({name,direct,related,weight:mandatory?2:1,mandatory});
+   }
+ });
+ // If no known catalogue item was detected, identify explicit skill-like phrases from the listing.
+ // Only explicit Skills and Tools fields count as evidence. Experience, education,
+ // headlines and project descriptions are not silently treated as proof of a skill.
+ const profileItems=[...tokens(p.skills||''),...tokens(p.tools||'')].map(norm).filter(Boolean);
+ const canonicalSkill=x=>aliases[norm(x)]||norm(x);
+ const exactProfileTerm=term=>profileItems.some(item=>item===norm(term)||canonicalSkill(item)===canonicalSkill(term));
+ const skillMatches=requiredSkills.map(r=>{
+   const directMatch=r.direct.some(exactProfileTerm);
+   const relatedMatch=!directMatch&&r.related.some(exactProfileTerm);
+   return {...r,credit:directMatch?1:(relatedMatch?0.4:0),matchType:directMatch?'Direct match':relatedMatch?'Related skill (partial credit)':'Not confirmed'};
+ });
+ const totalWeight=skillMatches.reduce((n,r)=>n+r.weight,0);
+ const skillScore=totalWeight?Math.round(skillMatches.reduce((n,r)=>n+r.weight*r.credit,0)/totalWeight*35):21;
+ const categories=tokens(p.jobCategories||'').map(norm);
+ const roleText=norm(fullText);
+ const roleMatch=categories.some(c=>c&&roleText.includes(c));
+ const adjacent=[['customer support','customer service','technical support','help desk','it support','virtual assistant','administrative support'],['web development','website development','html','frontend','software development','programming'],['ai evaluation','ai data','data annotation','data analysis','python'],['engineering','technical support','mechanical engineering','maintenance'],['writing','research','documentation','content writing']];
+ const roleAdjacent=categories.some(c=>adjacent.some(g=>g.includes(c)&&g.some(t=>roleText.includes(norm(t)))));
+ const roleScore=categories.length?(roleMatch?20:roleAdjacent?15:10):15;
+ const eduText=[p.education,p.fieldStudy].join(' '),eduNorm=norm(eduText);
+ const degreeRequired=/\b(bachelor|bachelors|bsc|b eng|btech|degree|master|phd|diploma)\b/i.test(desc);
+ const fieldTerms=['mechanical engineering','computer science','computer engineering','electrical engineering','accounting','finance','mathematics','statistics','engineering'];
+ const requiredField=fieldTerms.find(t=>containsTerm(desc,t));
+ let eduScore=15,eduNote='No mandatory education requirement detected; no penalty applied.';
+ if(degreeRequired){
+   const degreeMatch=/\b(bsc|bachelor|bachelors|b eng|btech|degree|master|phd|diploma)\b/i.test(eduText);
+   if(!eduText){eduScore=10;eduNote='Education is not provided; requirement remains unconfirmed, not a disqualification.';}
+   else if(!degreeMatch){eduScore=5;eduNote='Saved education does not clearly confirm the requested qualification.';}
+   else if(requiredField&&!containsTerm(eduText,requiredField)){eduScore=9;eduNote='Degree level appears present, but the specified discipline is not confirmed.';}
+   else {eduScore=15;eduNote='Saved qualification appears to meet the stated education requirement.';}
+ }else if(eduText){eduScore=15;eduNote='Education recorded; listing does not require a specific qualification.';}
+ let expScore=15,expNote='No experience requirement detected; entry-level candidates are not penalised.';
+ const expText=norm([p.experienceLevel,p.yearsExperience,p.experience,p.projects,p.certifications].join(' '));
+ const explicitYears=desc.match(/\b(\d+)\s*\+?\s*(years?|yrs?)\b/i);
+ const entry=/\b(entry level|entry-level|no experience|without experience|training provided|graduates? welcome|junior|internship)\b/i.test(desc)||level==='entry';
+ if(entry){expScore=15;expNote='Entry-level / no-experience language detected; previous employment is not required.';}
+ else if(explicitYears){
+   const need=Number(explicitYears[1]),have=(String(p.yearsExperience||'').match(/\d+/)||[])[0];
+   if(!expText){expScore=10;expNote=need+' years requested; candidate experience is not provided and remains unconfirmed.';}
+   else if(have&&Number(have)>=need){expScore=15;expNote='Recorded years of experience meet the stated minimum.';}
+   else {expScore=expText?11:8;expNote='Some experience information exists, but the stated minimum needs verification.';}
+ }else if(level==='junior'||level==='mid'||level==='senior'){
+   expScore=expText?13:10;expNote='Experience level selected; verify the employer’s exact minimum.';}
+ const eligibility=inferEligibility(desc,manual,p.country);
+ const locationScore=eligibility.value==='nigeria'?15:eligibility.value==='global'?15:eligibility.value==='restricted'?0:10;
+ let score=Math.round(skillScore+roleScore+eduScore+expScore+locationScore);
+ if(work==='onsite')score=Math.max(0,score-15);
+ else if(work==='hybrid')score=Math.max(0,score-5);
+ score=Math.min(100,score);
+ const hardConflict=eligibility.value==='restricted'||work==='onsite';
+ const label=hardConflict?'Eligibility / work-arrangement conflict':score>=85?'Excellent match':score>=70?'Good match':score>=50?'Possible match':'Low match';
+ const factors=[
+  ['Required skills',skillScore,35,requiredSkills.length?requiredSkills.length+' skill groups identified; mandatory requirements count twice.':'No catalogue skill requirements detected; neutral baseline used.'],
+  ['Preferred job area',roleScore,20,categories.length?(roleMatch?'Direct preferred-area match':roleAdjacent?'Transferable adjacent job area':'No direct category match; limited deduction'):'No preferred areas saved; neutral score.'],
+  ['Education',eduScore,15,eduNote],['Experience',expScore,15,expNote],
+  ['Country eligibility',locationScore,15,eligibility.reason]
+ ];
+ const factorHtml=factors.map(f=>'<div class="match-item"><b>'+escapeHtml(f[0])+'</b> · '+f[1]+'/'+f[2]+'<div class="muted">'+escapeHtml(f[3])+'</div></div>').join('');
+ const matched=skillMatches.filter(x=>x.credit>0),missing=skillMatches.filter(x=>x.credit===0);
+ const warnings=[];
+ if(eligibility.value==='unknown')warnings.push('Country eligibility is unconfirmed. Do not interpret a high score as permission to work from Nigeria.');
+ if(eligibility.value==='restricted')warnings.push('Potential country restriction detected. Confirm directly with the employer before investing time.');
+ if(work==='onsite')warnings.push('This listing is marked on-site and conflicts with a remote-work preference.');
+ if(work==='hybrid')warnings.push('Hybrid work may require travel or local presence; confirm before applying.');
+ if(!pay)warnings.push('Pay was not provided. Verify compensation, payment method and contract terms.');
+ if(/\b(application fee|pay to apply|training fee|deposit required|purchase equipment|pay for equipment|registration fee)\b/i.test(desc))warnings.push('Potential fee / payment language detected. Treat this as a scam warning signal and never pay to apply.');
+ if(/\b(passport|national id|bank details|crypto wallet|identity verification)\b/i.test(desc))warnings.push('The listing mentions sensitive information. Verify the employer and share such information only through a trusted, necessary process.');
+ const reqHtml=skillMatches.length?skillMatches.map(r=>'<div class="match-item '+(r.credit?'good':'warn')+'"><b>'+escapeHtml(r.name)+'</b> · '+(r.mandatory?'Mandatory':'Likely desirable')+' · '+escapeHtml(r.matchType)+'</div>').join(''):'<div class="match-item">No recognised skills from the built-in requirement catalogue were found. Manually review the listing.</div>';
+ out.innerHTML='<div class="card" style="padding:14px"><div class="muted">Explainable rule-based screening · '+escapeHtml(company||'Employer not specified')+'</div><div class="match-score">'+score+'/100</div><b>'+label+'</b><div class="match-meter"><div style="width:'+score+'%"></div></div><p class="muted" style="font-size:12px">Score is a screening estimate, not a hiring probability or work-authorisation decision. Unknown optional profile data is not automatically treated as failure. Mandatory skill groups carry double weight.</p><b>Score breakdown</b><div class="match-list">'+factorHtml+'</div><b>Detected skill requirements</b><div class="match-list">'+reqHtml+'</div><b>Other candidate skills</b><div class="match-item good">Unrequested skills do not reduce your score.</div>'+(warnings.length?'<div class="notice">'+warnings.map(escapeHtml).join('<br>')+'</div>':'')+'<button class="btn secondary small" onclick="saveAnalysedJob()">Save to analysed jobs</button></div>';
+ window.lastMatch={title,company,score,label,region:eligibility.value,eligibilityReason:eligibility.reason,work,pay,matched:matched.map(x=>x.name),missing:missing.map(x=>x.name),analysedAt:new Date().toISOString(),factors};
+}
+function saveAnalysedJob(){
+ if(!window.lastMatch)return;
+ let list=safeStore.json('rs_analysed_jobs',[]);if(!Array.isArray(list))list=[];
+ list.unshift(window.lastMatch);
+ if(!safeStore.set('rs_analysed_jobs',JSON.stringify(list.slice(0,50)))){alert('Could not save this analysis.');return;}
+ const b=document.querySelector('#matchResult button');if(b)b.textContent='Saved on this device';
+}
+function filterJobs(){
+ // The current UI has no live job dataset. Do not fabricate results or imply a search occurred.
+ const status=$('jobSearch')?.value||'';
+ const notice=document.querySelector('#page-jobs .notice');
+ if(notice&&status)notice.textContent='No live job dataset is connected yet. Search filtering will work when approved job-source integrations return real listings.';
+}
+function appendAgentMessage(role,content){
+ const host=$('agentMessages'),node=document.createElement('div');
+ node.className='agent-message '+role;node.textContent=content;host.appendChild(node);host.scrollTop=host.scrollHeight;
+}
+async function sendAgentMessage(event){
+ event.preventDefault();
+ const input=$('agentInput'),send=$('agentSend'),status=$('agentRequestStatus'),message=input.value.trim();
+ if(!message)return;
+ if(!$('agentConsent')?.checked){status.textContent='Please give consent before sending a message to the backend.';return;}
+ appendAgentMessage('user',message);input.value='';$('agentConsent').checked=false;send.disabled=true;status.textContent='Contacting secure backend…';
+ try{
+   const response=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});
+   if(!response.ok)throw new Error(response.status===404?'Backend endpoint not found. Deploy /api/agent to enable AI.':'Backend returned HTTP '+response.status);
+   const data=await response.json();
+   if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('Backend response did not contain a valid reply.');
+   appendAgentMessage('assistant',data.reply);status.textContent='Response received from configured backend.';
+ }catch(err){appendAgentMessage('assistant','I could not reach a configured AI service. '+err.message+' No simulated answer was generated.');status.textContent='AI backend unavailable.';}
+ finally{send.disabled=false;input.focus();}
+}
+$('agentForm')?.addEventListener('submit',sendAgentMessage);
+async function checkAgentBackend(){
+ try{const r=await fetch('/api/health',{headers:{'Accept':'application/json'}});
+  if(!r.ok)throw new Error();const d=await r.json();
+  $('agentConnectionBadge').textContent=d.aiConfigured?'AI backend connected':'Backend online · AI not configured';
+  $('agentConnectionBadge').classList.toggle('warn',!d.aiConfigured);
+ }catch(e){$('agentConnectionBadge').textContent='Backend not connected';}
+}
+
+function initialise(){
+ applyTheme(safeStore.get('rs_theme','system'));
+ apps=safeStore.json('rs_apps',[]);if(!Array.isArray(apps))apps=[];
+ const savedF=safeStore.get('rs_frequency');if(savedF&&$('frequency'))$('frequency').value=savedF;
+ const savedZ=safeStore.get('rs_timezone');if(savedZ&&$('timezone'))$('timezone').value=savedZ;
+ const p=safeStore.json('rs_profile',{})||{};
+ profileKeys.forEach(k=>{const el=$(k);if(el&&p[k]!==undefined)el.value=p[k]});
+ document.querySelectorAll('#page-setting-profile input, #page-setting-profile select, #page-setting-profile textarea').forEach(el=>el.addEventListener('input',updateProfileProgress));
+ updateProfileProgress();
+ if($('portfolio'))$('portfolio').value=safeStore.get('rs_portfolio','');
+ loadNotificationPrefs();syncAgent();renderApps();
+ const initial=decodeURIComponent((location.hash||'').replace(/^#/,''));
+ const first=pages.includes(initial)?initial:'home';
+ try{history.replaceState({rsPage:first},'', '#'+first);navigationReady=true;}
+ catch(e){navigationReady=false;location.hash=first;}
+ renderPage(first);renderAnalytics();
+ if(window.matchMedia){const mq=window.matchMedia('(prefers-color-scheme: dark)');mq.addEventListener?.('change',()=>{if(safeStore.get('rs_theme','system')==='system')applyTheme('system');});}
+ checkAgentBackend();
+}
+initialise();
+</script>
+</body>
+</html>
